@@ -28,10 +28,44 @@ Cumplen los dos criterios la biblioteca estándar y testify. Entre las dos, se u
 
 ### Framework de test
 
-- **Paquete [`testing`](https://pkg.go.dev/testing):** forma parte de Go. Ofrece las funciones `TestXxx`, subtests con `t.Run`, funciones auxiliares con `t.Helper` y fallos que detienen el test con `t.Fatal`.
-- **[Ginkgo](https://onsi.github.io/ginkgo/):** framework de estilo BDD con su propio ejecutor, que se usa junto a la biblioteca de aserciones Gomega. Es externo.
+Criterio: **cuánto hay que escribir para el mismo test.** Se compara `TestPlanificarConUnSoloDiaConNecesidadLeAsignaSoloLaMitad` escrito con cada opción.
 
-Se usa **el paquete `testing`**.
+Con el paquete [`testing`](https://pkg.go.dev/testing), que forma parte de Go:
+
+```go
+func TestPlanificarConUnSoloDiaConNecesidadLeAsignaSoloLaMitad(t *testing.T) {
+	plan := planificar(t, [DiasEntreRecargas]float64{0, 0, 5})
+	if !casiIgual(float64(plan[2]), 40) || !casiIgual(suma(plan), 40) {
+		t.Errorf("se esperaba 40 solo para el día 3 y suma 40, se obtuvo %v", plan)
+	}
+}
+```
+
+Con [Ginkgo](https://onsi.github.io/ginkgo/) y Gomega:
+
+```go
+var _ = Describe("Planificar", func() {
+	It("asigna solo la mitad de la reserva cuando un único día tiene necesidad", func() {
+		planificador, err := NuevoPlanificadorRiego(80)
+		Expect(err).NotTo(HaveOccurred())
+		for atras := 1; atras <= AniosHistorico; atras++ {
+			for i, necesidad := range [DiasEntreRecargas]float64{0, 0, 5} {
+				registro, err := NuevoRegistroClimatico(30, 40, 2, 25, 0, necesidad)
+				Expect(err).NotTo(HaveOccurred())
+				Expect(planificador.RegistrarClima(inicioPeriodo.AddDate(-atras, 0, i), registro)).To(Succeed())
+			}
+		}
+		plan, err := planificador.Planificar(inicioPeriodo)
+		Expect(err).NotTo(HaveOccurred())
+		Expect(float64(plan[2])).To(BeNumerically("~", 40, 1e-9))
+		Expect(suma(plan)).To(BeNumerically("~", 40, 1e-9))
+	})
+})
+```
+
+Ginkgo además necesita una función `TestXxx` que llame a `RunSpecs` para lanzar la suite.
+
+Las funciones auxiliares de los tests (`planificar`, `nuevoRegistro`…) reciben un `*testing.T`, y dentro de `It` Ginkgo no lo proporciona, así que no se pueden reutilizar y cada paso se repite con `Expect`. Se usa **el paquete `testing`**.
 
 ### Ejecutor de tests
 
