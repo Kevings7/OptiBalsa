@@ -1,58 +1,51 @@
 package riego
 
-import (
-	"errors"
-	"testing"
-)
+import "testing"
+
+func nuevoRegistro(t *testing.T, precipitacion, eto float64) RegistroClimatico {
+	t.Helper()
+	registro, err := NuevoRegistroClimatico(30, 40, 2, 25, precipitacion, eto)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return registro
+}
 
 func TestNuevoRegistroClimaticoRechazaHumedadFueraDeRango(t *testing.T) {
 	for _, humedad := range []float64{-1, 101} {
 		_, err := NuevoRegistroClimatico(30, humedad, 2, 25, 0, 6)
-		var errHumedad ErrorHumedad
-		if !errors.As(err, &errHumedad) {
-			t.Errorf("humedad %.2f: se esperaba ErrorHumedad, se obtuvo %v", humedad, err)
-		}
+		esperarError[ErrorHumedad](t, err)
 	}
 }
 
 func TestNuevoRegistroClimaticoRechazaValoresNegativos(t *testing.T) {
-	casos := []struct {
-		variable                       string
-		viento, radiacion, precip, eto float64
-	}{
-		{"viento", -1, 25, 0, 6},
-		{"radiación", 2, -1, 0, 6},
-		{"precipitación", 2, 25, -1, 6},
-		{"ETo", 2, 25, 0, -1},
+	casos := map[string][4]float64{
+		"viento":        {-1, 25, 0, 6},
+		"radiación":     {2, -1, 0, 6},
+		"precipitación": {2, 25, -1, 6},
+		"ETo":           {2, 25, 0, -1},
 	}
-	for _, caso := range casos {
-		_, err := NuevoRegistroClimatico(30, 40, caso.viento, caso.radiacion, caso.precip, caso.eto)
-		var errValor ErrorValorClimatico
-		if !errors.As(err, &errValor) || errValor.Variable != caso.variable {
-			t.Errorf("%s negativa: se esperaba ErrorValorClimatico, se obtuvo %v", caso.variable, err)
+	for variable, v := range casos {
+		_, err := NuevoRegistroClimatico(30, 40, v[0], v[1], v[2], v[3])
+		if esperarError[ErrorValorClimatico](t, err).Variable != variable {
+			t.Errorf("%s negativa: se obtuvo %v", variable, err)
 		}
 	}
 }
 
 func TestNuevoRegistroClimaticoAceptaValoresValidos(t *testing.T) {
-	if _, err := NuevoRegistroClimatico(30, 40, 2, 25, 0, 6); err != nil {
-		t.Errorf("no se esperaba error, se obtuvo %v", err)
-	}
+	nuevoRegistro(t, 0, 6)
 }
 
 func TestNecesidadEsLaEToMenosLaPrecipitacionSinSerNegativa(t *testing.T) {
-	casos := []struct {
-		descripcion           string
-		precip, eto, esperada float64
-	}{
-		{"día seco", 0, 6, 6},
-		{"día con algo de lluvia", 2, 6, 4},
-		{"día con más lluvia que ETo", 10, 6, 0},
+	casos := map[string][3]float64{
+		"día seco":                   {0, 6, 6},
+		"día con algo de lluvia":     {2, 6, 4},
+		"día con más lluvia que ETo": {10, 6, 0},
 	}
-	for _, caso := range casos {
-		registro, _ := NuevoRegistroClimatico(30, 40, 2, 25, caso.precip, caso.eto)
-		if registro.Necesidad() != caso.esperada {
-			t.Errorf("%s: se esperaba %.2f, se obtuvo %.2f", caso.descripcion, caso.esperada, registro.Necesidad())
+	for descripcion, c := range casos {
+		if necesidad := nuevoRegistro(t, c[0], c[1]).Necesidad(); necesidad != c[2] {
+			t.Errorf("%s: se esperaba %.2f, se obtuvo %.2f", descripcion, c[2], necesidad)
 		}
 	}
 }
