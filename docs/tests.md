@@ -14,17 +14,17 @@ Las opciones se han buscado en la sección de testing de [Awesome Go](https://gi
 
 Criterios, que salen de lo que tienen que comprobar los tests de OptiBalsa:
 
-- **Comparar números decimales con tolerancia.** El plan de riego son porcentajes de coma flotante (`PorcentajeDiario`), y dos repartos correctos pueden diferir en el último decimal por redondeo.
+- **Comparar con tolerancia los tipos del dominio, sin convertirlos.** El plan de riego son porcentajes de tipo `PorcentajeDiario`, y dos repartos correctos pueden diferir en el último decimal por redondeo.
 - **Comprobar el tipo de un error.** Los errores del dominio son tipos propios (`HumedadFueraDeRangoError`, `PorcentajeReservaFueraDeRangoError`…), y hay que comprobar que se devuelve el tipo correcto, no solo que hay un error.
 
 Opciones:
 
-- **Ninguna, solo la biblioteca estándar.** El paquete `testing` no trae aserciones: se compara con `if` y se informa del fallo con `t.Errorf`. Para el tipo de error está [`errors.As`](https://pkg.go.dev/errors#As), y la tolerancia se resuelve con `math.Abs` en una función auxiliar de tres líneas (`casiIgual`). Cumple los dos criterios.
-- **[testify](https://github.com/stretchr/testify) (`assert`):** tiene `InDelta` para la tolerancia y `ErrorAs` para el tipo de error. Cumple los dos criterios.
+- **Ninguna, solo la biblioteca estándar.** El paquete `testing` no trae aserciones: se compara con `if` y se informa del fallo con `t.Errorf`. Para el tipo de error está [`errors.As`](https://pkg.go.dev/errors#As), y la tolerancia se resuelve con `math.Abs` en una función auxiliar de tres líneas, `casiIgual(a, b PorcentajeDiario)`, que recibe directamente los valores del plan. Cumple los dos criterios.
+- **[testify](https://github.com/stretchr/testify) (`assert`):** tiene `ErrorAs` para el tipo de error, pero `InDelta` [solo reconoce los tipos numéricos predeclarados](https://github.com/stretchr/testify/blob/master/assert/assertions.go) (`float64`, `int`…) y `time.Duration`: con un `PorcentajeDiario` falla con «Parameters must be numerical», y hay que convertir cada valor con `float64()`. No cumple el primer criterio.
 - **[gotest.tools](https://pkg.go.dev/gotest.tools/v3/assert) (`assert`):** tiene `ErrorType` para el tipo de error, pero no compara con tolerancia: necesita además las opciones de [go-cmp](https://pkg.go.dev/github.com/google/go-cmp/cmp/cmpopts#EquateApprox). No cumple el primer criterio por sí sola.
 - **[quicktest](https://github.com/frankban/quicktest):** tiene `ErrorAs`, pero la tolerancia también depende de go-cmp. No cumple el primer criterio por sí sola.
 
-Cumplen los dos criterios la biblioteca estándar y testify. Entre las dos, se usa **la biblioteca estándar, sin biblioteca de aserciones**, por preferencia: testify solo cambia la forma de escribir la comparación.
+Solo la biblioteca estándar cumple los dos criterios, así que se usa **la biblioteca estándar, sin biblioteca de aserciones**.
 
 ### Framework de test
 
