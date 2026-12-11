@@ -99,16 +99,19 @@ func TestNecesidadEsperadaFallaSinHistoricoDelDia(t *testing.T) {
 	comprobarError[SinHistoricoError](t, err)
 }
 
-func TestPlanificarIndicaElPrimerDiaSinHistorico(t *testing.T) {
-	for diasConHistorico := range 2 {
-		planificador := crearPlanificador(t, 80)
-		for i := range diasConHistorico {
-			registrar(t, planificador, inicioPeriodo.AddDate(-1, 0, i), crearRegistro(t, 0, 6))
-		}
-		_, err := planificador.Planificar(inicioPeriodo)
-		if dia := inicioPeriodo.AddDate(0, 0, diasConHistorico); !errors.Is(err, SinHistoricoError{Fecha: dia}) {
-			t.Errorf("se esperaba SinHistoricoError para el %v, se obtuvo %v", dia, err)
-		}
+func TestPlanificarSinHistoricoIndicaElPrimerDia(t *testing.T) {
+	_, err := crearPlanificador(t, 80).Planificar(inicioPeriodo)
+	if !errors.Is(err, SinHistoricoError{Fecha: inicioPeriodo}) {
+		t.Errorf("se esperaba SinHistoricoError para el %v, se obtuvo %v", inicioPeriodo, err)
+	}
+}
+
+func TestPlanificarConHistoricoSoloDelPrimerDiaIndicaElSegundo(t *testing.T) {
+	planificador, segundoDia := crearPlanificador(t, 80), inicioPeriodo.AddDate(0, 0, 1)
+	registrar(t, planificador, inicioPeriodo.AddDate(-1, 0, 0), crearRegistro(t, 0, 6))
+	_, err := planificador.Planificar(inicioPeriodo)
+	if !errors.Is(err, SinHistoricoError{Fecha: segundoDia}) {
+		t.Errorf("se esperaba SinHistoricoError para el %v, se obtuvo %v", segundoDia, err)
 	}
 }
 
