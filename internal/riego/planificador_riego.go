@@ -13,63 +13,63 @@ const (
 	formatoFecha           = "02/01/2006"
 )
 
-type ErrorPorcentajeReserva struct {
+type PorcentajeReservaFueraDeRangoError struct {
 	Porcentaje float64
 }
 
-func (e ErrorPorcentajeReserva) Error() string {
+func (e PorcentajeReservaFueraDeRangoError) Error() string {
 	return fmt.Sprintf("el porcentaje actual de la reserva (%.2f) debe estar entre 0 y 100", e.Porcentaje)
 }
 
-type ErrorFechaRepetida struct {
+type FechaRepetidaError struct {
 	Fecha time.Time
 }
 
-func (e ErrorFechaRepetida) Error() string {
+func (e FechaRepetidaError) Error() string {
 	return fmt.Sprintf("ya existe un registro climático para el %s", e.Fecha.Format(formatoFecha))
 }
 
-type ErrorSinHistorico struct {
+type SinHistoricoError struct {
 	Fecha time.Time
 }
 
-func (e ErrorSinHistorico) Error() string {
+func (e SinHistoricoError) Error() string {
 	return fmt.Sprintf("no hay registros de los últimos %d años para el %s", AniosHistorico, e.Fecha.Format(formatoFecha))
 }
 
-type PorcentajeRiego float64
+type PorcentajeDiario float64
 
-type PlanificadorRiego struct {
+type Planificador struct {
 	porcentajeReserva float64
 	historicoClima    map[time.Time]RegistroClimatico
-	planDistribucion  [DiasEntreRecargas]PorcentajeRiego
+	planDistribucion  [DiasEntreRecargas]PorcentajeDiario
 }
 
-func NuevoPlanificadorRiego(porcentajeReserva float64) (*PlanificadorRiego, error) {
+func NewPlanificador(porcentajeReserva float64) (*Planificador, error) {
 	if porcentajeReserva < 0 || porcentajeReserva > 100 {
-		return nil, ErrorPorcentajeReserva{Porcentaje: porcentajeReserva}
+		return nil, PorcentajeReservaFueraDeRangoError{Porcentaje: porcentajeReserva}
 	}
-	return &PlanificadorRiego{
+	return &Planificador{
 		porcentajeReserva: porcentajeReserva,
 		historicoClima:    map[time.Time]RegistroClimatico{},
 	}, nil
 }
 
-func (p *PlanificadorRiego) RegistrarClima(fecha time.Time, registro RegistroClimatico) error {
+func (p *Planificador) RegistrarClima(fecha time.Time, registro RegistroClimatico) error {
 	dia := soloDia(fecha)
 	if _, existe := p.historicoClima[dia]; existe {
-		return ErrorFechaRepetida{Fecha: dia}
+		return FechaRepetidaError{Fecha: dia}
 	}
 	p.historicoClima[dia] = registro
 	return nil
 }
 
-func (p *PlanificadorRiego) Planificar(inicio time.Time) ([DiasEntreRecargas]PorcentajeRiego, error) {
+func (p *Planificador) Planificar(inicio time.Time) ([DiasEntreRecargas]PorcentajeDiario, error) {
 	var necesidades [DiasEntreRecargas]float64
 	for i := range necesidades {
 		necesidad, err := p.necesidadEsperada(soloDia(inicio).AddDate(0, 0, i))
 		if err != nil {
-			return [DiasEntreRecargas]PorcentajeRiego{}, err
+			return [DiasEntreRecargas]PorcentajeDiario{}, err
 		}
 		necesidades[i] = necesidad
 	}
@@ -77,7 +77,7 @@ func (p *PlanificadorRiego) Planificar(inicio time.Time) ([DiasEntreRecargas]Por
 	return p.planDistribucion, nil
 }
 
-func (p *PlanificadorRiego) necesidadEsperada(dia time.Time) (float64, error) {
+func (p *Planificador) necesidadEsperada(dia time.Time) (float64, error) {
 	var suma float64
 	var anios int
 	for atras := 1; atras <= AniosHistorico; atras++ {
@@ -89,15 +89,15 @@ func (p *PlanificadorRiego) necesidadEsperada(dia time.Time) (float64, error) {
 		}
 	}
 	if anios == 0 {
-		return 0, ErrorSinHistorico{Fecha: dia}
+		return 0, SinHistoricoError{Fecha: dia}
 	}
 	return suma / float64(anios), nil
 }
 
-func repartir(necesidades [DiasEntreRecargas]float64, reserva float64) [DiasEntreRecargas]PorcentajeRiego {
+func repartir(necesidades [DiasEntreRecargas]float64, reserva float64) [DiasEntreRecargas]PorcentajeDiario {
 	tope := reserva * ProporcionMaximaDiaria
 	plan := proporcional(necesidades, reserva)
-	excedido := slices.IndexFunc(plan[:], func(porcentaje PorcentajeRiego) bool {
+	excedido := slices.IndexFunc(plan[:], func(porcentaje PorcentajeDiario) bool {
 		return float64(porcentaje) > tope
 	})
 	if excedido < 0 {
@@ -106,12 +106,12 @@ func repartir(necesidades [DiasEntreRecargas]float64, reserva float64) [DiasEntr
 	resto := necesidades
 	resto[excedido] = 0
 	plan = proporcional(resto, reserva-tope)
-	plan[excedido] = PorcentajeRiego(tope)
+	plan[excedido] = PorcentajeDiario(tope)
 	return plan
 }
 
-func proporcional(necesidades [DiasEntreRecargas]float64, cantidad float64) [DiasEntreRecargas]PorcentajeRiego {
-	var plan [DiasEntreRecargas]PorcentajeRiego
+func proporcional(necesidades [DiasEntreRecargas]float64, cantidad float64) [DiasEntreRecargas]PorcentajeDiario {
+	var plan [DiasEntreRecargas]PorcentajeDiario
 	var total float64
 	for _, necesidad := range necesidades {
 		total += necesidad
@@ -120,7 +120,7 @@ func proporcional(necesidades [DiasEntreRecargas]float64, cantidad float64) [Dia
 		return plan
 	}
 	for i, necesidad := range necesidades {
-		plan[i] = PorcentajeRiego(cantidad * necesidad / total)
+		plan[i] = PorcentajeDiario(cantidad * necesidad / total)
 	}
 	return plan
 }

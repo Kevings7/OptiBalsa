@@ -2,20 +2,20 @@ package riego
 
 import "fmt"
 
-type ErrorHumedad struct {
+type HumedadFueraDeRangoError struct {
 	Humedad float64
 }
 
-func (e ErrorHumedad) Error() string {
+func (e HumedadFueraDeRangoError) Error() string {
 	return fmt.Sprintf("la humedad relativa (%.2f) debe estar entre 0 y 100", e.Humedad)
 }
 
-type ErrorValorClimatico struct {
+type ValorNegativoError struct {
 	Variable string
 	Valor    float64
 }
 
-func (e ErrorValorClimatico) Error() string {
+func (e ValorNegativoError) Error() string {
 	return fmt.Sprintf("la variable %s no puede ser negativa (valor aportado: %.2f)", e.Variable, e.Valor)
 }
 
@@ -28,9 +28,9 @@ type RegistroClimatico struct {
 	eto           float64
 }
 
-func NuevoRegistroClimatico(temperatura, humedad, viento, radiacion, precipitacion, eto float64) (RegistroClimatico, error) {
+func NewRegistroClimatico(temperatura, humedad, viento, radiacion, precipitacion, eto float64) (RegistroClimatico, error) {
 	if humedad < 0 || humedad > 100 {
-		return RegistroClimatico{}, ErrorHumedad{Humedad: humedad}
+		return RegistroClimatico{}, HumedadFueraDeRangoError{Humedad: humedad}
 	}
 	noNegativas := []struct {
 		nombre string
@@ -43,7 +43,7 @@ func NuevoRegistroClimatico(temperatura, humedad, viento, radiacion, precipitaci
 	}
 	for _, variable := range noNegativas {
 		if variable.valor < 0 {
-			return RegistroClimatico{}, ErrorValorClimatico{Variable: variable.nombre, Valor: variable.valor}
+			return RegistroClimatico{}, ValorNegativoError{Variable: variable.nombre, Valor: variable.valor}
 		}
 	}
 	return RegistroClimatico{temperatura, humedad, viento, radiacion, precipitacion, eto}, nil

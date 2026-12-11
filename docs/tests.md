@@ -15,7 +15,7 @@ Las opciones se han buscado en la sección de testing de [Awesome Go](https://gi
 Criterios, que salen de lo que tienen que comprobar los tests de OptiBalsa:
 
 - **Comparar números decimales con tolerancia.** El plan de riego son porcentajes `float64`, y dos repartos correctos pueden diferir en el último decimal por redondeo.
-- **Comprobar el tipo de un error.** Los errores del dominio son tipos propios (`ErrorHumedad`, `ErrorPorcentajeReserva`…), y hay que comprobar que se devuelve el tipo correcto, no solo que hay un error.
+- **Comprobar el tipo de un error.** Los errores del dominio son tipos propios (`HumedadFueraDeRangoError`, `PorcentajeReservaFueraDeRangoError`…), y hay que comprobar que se devuelve el tipo correcto, no solo que hay un error.
 
 Opciones:
 
@@ -46,11 +46,11 @@ Con [Ginkgo](https://onsi.github.io/ginkgo/) y Gomega:
 ```go
 var _ = Describe("Planificar", func() {
 	It("asigna solo la mitad de la reserva cuando un único día tiene necesidad", func() {
-		planificador, err := NuevoPlanificadorRiego(80)
+		planificador, err := NewPlanificador(80)
 		Expect(err).NotTo(HaveOccurred())
 		for atras := 1; atras <= AniosHistorico; atras++ {
 			for i, necesidad := range [DiasEntreRecargas]float64{0, 0, 5} {
-				registro, err := NuevoRegistroClimatico(30, 40, 2, 25, 0, necesidad)
+				registro, err := NewRegistroClimatico(30, 40, 2, 25, 0, necesidad)
 				Expect(err).NotTo(HaveOccurred())
 				Expect(planificador.RegistrarClima(inicioPeriodo.AddDate(-atras, 0, i), registro)).To(Succeed())
 			}
@@ -65,7 +65,7 @@ var _ = Describe("Planificar", func() {
 
 Ginkgo además necesita una función `TestXxx` que llame a `RunSpecs` para lanzar la suite.
 
-Las funciones auxiliares de los tests (`planificar`, `nuevoRegistro`…) reciben un `*testing.T`, y dentro de `It` Ginkgo no lo proporciona, así que no se pueden reutilizar y cada paso se repite con `Expect`. Se usa **el paquete `testing`**.
+Las funciones auxiliares de los tests (`planificar`, `crearRegistro`…) reciben un `*testing.T`, y dentro de `It` Ginkgo no lo proporciona, así que no se pueden reutilizar y cada paso se repite con `Expect`. Se usa **el paquete `testing`**.
 
 ### Ejecutor de tests
 

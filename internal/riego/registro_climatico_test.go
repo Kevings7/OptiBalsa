@@ -1,24 +1,27 @@
 package riego
 
-import "testing"
+import (
+	"errors"
+	"testing"
+)
 
-func nuevoRegistro(t *testing.T, precipitacion, eto float64) RegistroClimatico {
+func crearRegistro(t *testing.T, precipitacion, eto float64) RegistroClimatico {
 	t.Helper()
-	registro, err := NuevoRegistroClimatico(30, 40, 2, 25, precipitacion, eto)
+	registro, err := NewRegistroClimatico(30, 40, 2, 25, precipitacion, eto)
 	if err != nil {
 		t.Fatal(err)
 	}
 	return registro
 }
 
-func TestNuevoRegistroClimaticoRechazaHumedadFueraDeRango(t *testing.T) {
+func TestNewRegistroClimaticoRechazaHumedadFueraDeRango(t *testing.T) {
 	for _, humedad := range []float64{-1, 101} {
-		_, err := NuevoRegistroClimatico(30, humedad, 2, 25, 0, 6)
-		esperarError[ErrorHumedad](t, err)
+		_, err := NewRegistroClimatico(30, humedad, 2, 25, 0, 6)
+		comprobarError[HumedadFueraDeRangoError](t, err)
 	}
 }
 
-func TestNuevoRegistroClimaticoRechazaValoresNegativos(t *testing.T) {
+func TestNewRegistroClimaticoRechazaValoresNegativos(t *testing.T) {
 	casos := map[string][4]float64{
 		"viento":        {-1, 25, 0, 6},
 		"radiación":     {2, -1, 0, 6},
@@ -26,15 +29,15 @@ func TestNuevoRegistroClimaticoRechazaValoresNegativos(t *testing.T) {
 		"ETo":           {2, 25, 0, -1},
 	}
 	for variable, v := range casos {
-		_, err := NuevoRegistroClimatico(30, 40, v[0], v[1], v[2], v[3])
-		if esperarError[ErrorValorClimatico](t, err).Variable != variable {
+		_, err := NewRegistroClimatico(30, 40, v[0], v[1], v[2], v[3])
+		if !errors.Is(err, ValorNegativoError{Variable: variable, Valor: -1}) {
 			t.Errorf("%s negativa: se obtuvo %v", variable, err)
 		}
 	}
 }
 
-func TestNuevoRegistroClimaticoAceptaValoresValidos(t *testing.T) {
-	nuevoRegistro(t, 0, 6)
+func TestNewRegistroClimaticoAceptaValoresValidos(t *testing.T) {
+	crearRegistro(t, 0, 6)
 }
 
 func TestNecesidadEsLaEToMenosLaPrecipitacionSinSerNegativa(t *testing.T) {
@@ -44,7 +47,7 @@ func TestNecesidadEsLaEToMenosLaPrecipitacionSinSerNegativa(t *testing.T) {
 		"día con más lluvia que ETo": {10, 6, 0},
 	}
 	for descripcion, c := range casos {
-		if necesidad := nuevoRegistro(t, c[0], c[1]).Necesidad(); necesidad != c[2] {
+		if necesidad := crearRegistro(t, c[0], c[1]).Necesidad(); necesidad != c[2] {
 			t.Errorf("%s: se esperaba %.2f, se obtuvo %.2f", descripcion, c[2], necesidad)
 		}
 	}
