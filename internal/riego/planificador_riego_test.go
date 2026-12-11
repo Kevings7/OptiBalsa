@@ -9,7 +9,7 @@ import (
 
 var inicioPeriodo = time.Date(2026, time.August, 1, 0, 0, 0, 0, time.UTC)
 
-func crearPlanificador(t *testing.T, reserva float64) *Planificador {
+func crearPlanificador(t *testing.T, reserva PorcentajeReserva) *Planificador {
 	t.Helper()
 	planificador, err := NewPlanificador(reserva)
 	if err != nil {
@@ -25,7 +25,7 @@ func registrar(t *testing.T, planificador *Planificador, fecha time.Time, regist
 	}
 }
 
-func planificadorConNecesidades(t *testing.T, necesidades [DiasEntreRecargas]float64) *Planificador {
+func planificadorConNecesidades(t *testing.T, necesidades Necesidades) *Planificador {
 	t.Helper()
 	planificador := crearPlanificador(t, 80)
 	for atras := 1; atras <= AniosHistorico; atras++ {
@@ -36,7 +36,7 @@ func planificadorConNecesidades(t *testing.T, necesidades [DiasEntreRecargas]flo
 	return planificador
 }
 
-func planificar(t *testing.T, necesidades [DiasEntreRecargas]float64) [DiasEntreRecargas]PorcentajeDiario {
+func planificar(t *testing.T, necesidades Necesidades) Plan {
 	t.Helper()
 	plan, err := planificadorConNecesidades(t, necesidades).Planificar(inicioPeriodo)
 	if err != nil {
@@ -53,27 +53,27 @@ func comprobarError[E error](t *testing.T, err error) {
 	}
 }
 
-func suma(plan [DiasEntreRecargas]PorcentajeDiario) float64 {
-	var total float64
+func suma(plan Plan) PorcentajeDiario {
+	var total PorcentajeDiario
 	for _, porcentaje := range plan {
-		total += float64(porcentaje)
+		total += porcentaje
 	}
 	return total
 }
 
-func casiIgual(a, b float64) bool {
-	return math.Abs(a-b) < 1e-9
+func casiIgual(a, b PorcentajeDiario) bool {
+	return math.Abs(float64(a-b)) < 1e-9
 }
 
 func TestNewPlanificadorRechazaReservaFueraDeRango(t *testing.T) {
-	for _, reserva := range []float64{-1, 100.1} {
+	for _, reserva := range []PorcentajeReserva{MinimoReserva - 1, MaximoReserva + 0.1} {
 		_, err := NewPlanificador(reserva)
 		comprobarError[PorcentajeReservaFueraDeRangoError](t, err)
 	}
 }
 
 func TestNewPlanificadorAceptaReservaEnLosLimites(t *testing.T) {
-	for _, reserva := range []float64{0, 100} {
+	for _, reserva := range []PorcentajeReserva{MinimoReserva, MaximoReserva} {
 		crearPlanificador(t, reserva)
 	}
 }
@@ -113,28 +113,28 @@ func TestPlanificarIndicaElPrimerDiaSinHistorico(t *testing.T) {
 }
 
 func TestPlanificarRepartePorNecesidadSinSuperarLaReserva(t *testing.T) {
-	plan := planificar(t, [DiasEntreRecargas]float64{8, 4, 0, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6})
+	plan := planificar(t, Necesidades{8, 4, 0, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6})
 	if !casiIgual(suma(plan), 80) || plan[0] <= plan[1] || plan[2] != 0 {
 		t.Errorf("se esperaba suma 80, día 1 mayor que día 2 y día 3 a 0, se obtuvo %v", plan)
 	}
 }
 
 func TestPlanificarSinNecesidadNoAsignaRiego(t *testing.T) {
-	if plan := planificar(t, [DiasEntreRecargas]float64{}); suma(plan) != 0 {
+	if plan := planificar(t, Necesidades{}); suma(plan) != 0 {
 		t.Errorf("se esperaba un plan vacío, se obtuvo %v", plan)
 	}
 }
 
 func TestPlanificarNingunDiaSuperaLaMitadDeLaReserva(t *testing.T) {
-	plan := planificar(t, [DiasEntreRecargas]float64{20, 1, 1})
-	if !casiIgual(float64(plan[0]), 40) || !casiIgual(float64(plan[1]), 20) || !casiIgual(suma(plan), 80) {
+	plan := planificar(t, Necesidades{20, 1, 1})
+	if !casiIgual(plan[0], 40) || !casiIgual(plan[1], 20) || !casiIgual(suma(plan), 80) {
 		t.Errorf("se esperaba 40 para el día 1, 20 para el día 2 y suma 80, se obtuvo %v", plan)
 	}
 }
 
 func TestPlanificarConUnSoloDiaConNecesidadLeAsignaSoloLaMitad(t *testing.T) {
-	plan := planificar(t, [DiasEntreRecargas]float64{0, 0, 5})
-	if !casiIgual(float64(plan[2]), 40) || !casiIgual(suma(plan), 40) {
+	plan := planificar(t, Necesidades{0, 0, 5})
+	if !casiIgual(plan[2], 40) || !casiIgual(suma(plan), 40) {
 		t.Errorf("se esperaba 40 solo para el día 3 y suma 40, se obtuvo %v", plan)
 	}
 }

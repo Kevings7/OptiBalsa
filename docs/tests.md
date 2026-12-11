@@ -14,7 +14,7 @@ Las opciones se han buscado en la sección de testing de [Awesome Go](https://gi
 
 Criterios, que salen de lo que tienen que comprobar los tests de OptiBalsa:
 
-- **Comparar números decimales con tolerancia.** El plan de riego son porcentajes `float64`, y dos repartos correctos pueden diferir en el último decimal por redondeo.
+- **Comparar números decimales con tolerancia.** El plan de riego son porcentajes de coma flotante (`PorcentajeDiario`), y dos repartos correctos pueden diferir en el último decimal por redondeo.
 - **Comprobar el tipo de un error.** Los errores del dominio son tipos propios (`HumedadFueraDeRangoError`, `PorcentajeReservaFueraDeRangoError`…), y hay que comprobar que se devuelve el tipo correcto, no solo que hay un error.
 
 Opciones:
@@ -34,8 +34,8 @@ Con el paquete [`testing`](https://pkg.go.dev/testing), que forma parte de Go:
 
 ```go
 func TestPlanificarConUnSoloDiaConNecesidadLeAsignaSoloLaMitad(t *testing.T) {
-	plan := planificar(t, [DiasEntreRecargas]float64{0, 0, 5})
-	if !casiIgual(float64(plan[2]), 40) || !casiIgual(suma(plan), 40) {
+	plan := planificar(t, Necesidades{0, 0, 5})
+	if !casiIgual(plan[2], 40) || !casiIgual(suma(plan), 40) {
 		t.Errorf("se esperaba 40 solo para el día 3 y suma 40, se obtuvo %v", plan)
 	}
 }
@@ -49,7 +49,7 @@ var _ = Describe("Planificar", func() {
 		planificador, err := NewPlanificador(80)
 		Expect(err).NotTo(HaveOccurred())
 		for atras := 1; atras <= AniosHistorico; atras++ {
-			for i, necesidad := range [DiasEntreRecargas]float64{0, 0, 5} {
+			for i, necesidad := range Necesidades{0, 0, 5} {
 				registro, err := NewRegistroClimatico(30, 40, 2, 25, 0, necesidad)
 				Expect(err).NotTo(HaveOccurred())
 				Expect(planificador.RegistrarClima(inicioPeriodo.AddDate(-atras, 0, i), registro)).To(Succeed())

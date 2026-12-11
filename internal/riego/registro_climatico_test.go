@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-func crearRegistro(t *testing.T, precipitacion, eto float64) RegistroClimatico {
+func crearRegistro(t *testing.T, precipitacion, eto Milimetros) RegistroClimatico {
 	t.Helper()
 	registro, err := NewRegistroClimatico(30, 40, 2, 25, precipitacion, eto)
 	if err != nil {
@@ -15,21 +15,21 @@ func crearRegistro(t *testing.T, precipitacion, eto float64) RegistroClimatico {
 }
 
 func TestNewRegistroClimaticoRechazaHumedadFueraDeRango(t *testing.T) {
-	for _, humedad := range []float64{-1, 101} {
+	for _, humedad := range []HumedadRelativa{MinimoHumedad - 1, MaximoHumedad + 1} {
 		_, err := NewRegistroClimatico(30, humedad, 2, 25, 0, 6)
 		comprobarError[HumedadFueraDeRangoError](t, err)
 	}
 }
 
 func TestNewRegistroClimaticoRechazaValoresNegativos(t *testing.T) {
-	casos := map[string][4]float64{
-		"viento":        {-1, 25, 0, 6},
-		"radiación":     {2, -1, 0, 6},
-		"precipitación": {2, 25, -1, 6},
-		"ETo":           {2, 25, 0, -1},
+	casos := map[string]func() (RegistroClimatico, error){
+		"viento":        func() (RegistroClimatico, error) { return NewRegistroClimatico(30, 40, -1, 25, 0, 6) },
+		"radiación":     func() (RegistroClimatico, error) { return NewRegistroClimatico(30, 40, 2, -1, 0, 6) },
+		"precipitación": func() (RegistroClimatico, error) { return NewRegistroClimatico(30, 40, 2, 25, -1, 6) },
+		"ETo":           func() (RegistroClimatico, error) { return NewRegistroClimatico(30, 40, 2, 25, 0, -1) },
 	}
-	for variable, v := range casos {
-		_, err := NewRegistroClimatico(30, 40, v[0], v[1], v[2], v[3])
+	for variable, crear := range casos {
+		_, err := crear()
 		if !errors.Is(err, ValorNegativoError{Variable: variable, Valor: -1}) {
 			t.Errorf("%s negativa: se obtuvo %v", variable, err)
 		}
@@ -41,7 +41,7 @@ func TestNewRegistroClimaticoAceptaValoresValidos(t *testing.T) {
 }
 
 func TestNecesidadEsLaEToMenosLaPrecipitacionSinSerNegativa(t *testing.T) {
-	casos := map[string][3]float64{
+	casos := map[string][3]Milimetros{
 		"día seco":                   {0, 6, 6},
 		"día con algo de lluvia":     {2, 6, 4},
 		"día con más lluvia que ETo": {10, 6, 0},

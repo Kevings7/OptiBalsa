@@ -2,12 +2,27 @@ package riego
 
 import "fmt"
 
+type Temperatura float64
+
+type HumedadRelativa float64
+
+type VelocidadViento float64
+
+type Radiacion float64
+
+type Milimetros float64
+
+const (
+	MinimoHumedad HumedadRelativa = 0
+	MaximoHumedad HumedadRelativa = 100
+)
+
 type HumedadFueraDeRangoError struct {
-	Humedad float64
+	Humedad HumedadRelativa
 }
 
 func (e HumedadFueraDeRangoError) Error() string {
-	return fmt.Sprintf("la humedad relativa (%.2f) debe estar entre 0 y 100", e.Humedad)
+	return fmt.Sprintf("humedad relativa %v fuera de rango (%v-%v%%)", e.Humedad, MinimoHumedad, MaximoHumedad)
 }
 
 type ValorNegativoError struct {
@@ -20,35 +35,39 @@ func (e ValorNegativoError) Error() string {
 }
 
 type RegistroClimatico struct {
-	temperatura   float64
-	humedad       float64
-	viento        float64
-	radiacion     float64
-	precipitacion float64
-	eto           float64
+	temperatura   Temperatura
+	humedad       HumedadRelativa
+	viento        VelocidadViento
+	radiacion     Radiacion
+	precipitacion Milimetros
+	eto           Milimetros
 }
 
-func NewRegistroClimatico(temperatura, humedad, viento, radiacion, precipitacion, eto float64) (RegistroClimatico, error) {
-	if humedad < 0 || humedad > 100 {
+func NewRegistroClimatico(temperatura Temperatura, humedad HumedadRelativa, viento VelocidadViento, radiacion Radiacion, precipitacion, eto Milimetros) (RegistroClimatico, error) {
+	if humedad < MinimoHumedad || humedad > MaximoHumedad {
 		return RegistroClimatico{}, HumedadFueraDeRangoError{Humedad: humedad}
 	}
-	noNegativas := []struct {
-		nombre string
-		valor  float64
-	}{
-		{"viento", viento},
-		{"radiación", radiacion},
-		{"precipitación", precipitacion},
-		{"ETo", eto},
-	}
-	for _, variable := range noNegativas {
-		if variable.valor < 0 {
-			return RegistroClimatico{}, ValorNegativoError{Variable: variable.nombre, Valor: variable.valor}
-		}
+	if err := comprobarNoNegativos(viento, radiacion, precipitacion, eto); err != nil {
+		return RegistroClimatico{}, err
 	}
 	return RegistroClimatico{temperatura, humedad, viento, radiacion, precipitacion, eto}, nil
 }
 
-func (r RegistroClimatico) Necesidad() float64 {
+func comprobarNoNegativos(viento VelocidadViento, radiacion Radiacion, precipitacion, eto Milimetros) error {
+	valores := []ValorNegativoError{
+		{"viento", float64(viento)},
+		{"radiación", float64(radiacion)},
+		{"precipitación", float64(precipitacion)},
+		{"ETo", float64(eto)},
+	}
+	for _, valor := range valores {
+		if valor.Valor < 0 {
+			return valor
+		}
+	}
+	return nil
+}
+
+func (r RegistroClimatico) Necesidad() Milimetros {
 	return max(r.eto-r.precipitacion, 0)
 }
