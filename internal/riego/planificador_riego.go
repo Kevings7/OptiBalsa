@@ -58,7 +58,10 @@ func NewPlanificador(reserva PorcentajeBalsa) (*Planificador, error) {
 	if reserva < MinimoReserva || reserva > MaximoReserva {
 		return nil, PorcentajeReservaFueraDeRangoError{Porcentaje: reserva}
 	}
-	return &Planificador{reserva: reserva, historico: map[time.Time]RegistroClimatico{}}, nil
+	return &Planificador{
+		reserva:   reserva,
+		historico: make(map[time.Time]RegistroClimatico),
+	}, nil
 }
 
 func (p *Planificador) RegistrarClima(fecha time.Time, registro RegistroClimatico) error {
