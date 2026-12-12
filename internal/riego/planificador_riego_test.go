@@ -9,7 +9,7 @@ import (
 
 var inicioPeriodo = time.Date(2026, time.August, 1, 0, 0, 0, 0, time.UTC)
 
-func crearPlanificador(t *testing.T, reserva PorcentajeReserva) *Planificador {
+func crearPlanificador(t *testing.T, reserva PorcentajeBalsa) *Planificador {
 	t.Helper()
 	planificador, err := NewPlanificador(reserva)
 	if err != nil {
@@ -53,27 +53,27 @@ func comprobarError[E error](t *testing.T, err error) {
 	}
 }
 
-func suma(plan Plan) PorcentajeDiario {
-	var total PorcentajeDiario
+func suma(plan Plan) PorcentajeBalsa {
+	var total PorcentajeBalsa
 	for _, porcentaje := range plan {
 		total += porcentaje
 	}
 	return total
 }
 
-func casiIgual(a, b PorcentajeDiario) bool {
+func casiIgual(a, b PorcentajeBalsa) bool {
 	return math.Abs(float64(a-b)) < 1e-9
 }
 
 func TestNewPlanificadorRechazaReservaFueraDeRango(t *testing.T) {
-	for _, reserva := range []PorcentajeReserva{MinimoReserva - 1, MaximoReserva + 0.1} {
+	for _, reserva := range []PorcentajeBalsa{MinimoReserva - 1, MaximoReserva + 0.1} {
 		_, err := NewPlanificador(reserva)
 		comprobarError[PorcentajeReservaFueraDeRangoError](t, err)
 	}
 }
 
 func TestNewPlanificadorAceptaReservaEnLosLimites(t *testing.T) {
-	for _, reserva := range []PorcentajeReserva{MinimoReserva, MaximoReserva} {
+	for _, reserva := range []PorcentajeBalsa{MinimoReserva, MaximoReserva} {
 		crearPlanificador(t, reserva)
 	}
 }

@@ -13,21 +13,19 @@ const (
 	formatoFecha           = "02/01/2006"
 )
 
-type PorcentajeReserva float64
+type PorcentajeBalsa float64
 
 const (
-	MinimoReserva PorcentajeReserva = 0
-	MaximoReserva PorcentajeReserva = 100
+	MinimoReserva PorcentajeBalsa = 0
+	MaximoReserva PorcentajeBalsa = 100
 )
 
-type PorcentajeDiario float64
-
-type Plan [DiasEntreRecargas]PorcentajeDiario
+type Plan [DiasEntreRecargas]PorcentajeBalsa
 
 type Necesidades [DiasEntreRecargas]Milimetros
 
 type PorcentajeReservaFueraDeRangoError struct {
-	Porcentaje PorcentajeReserva
+	Porcentaje PorcentajeBalsa
 }
 
 func (e PorcentajeReservaFueraDeRangoError) Error() string {
@@ -51,12 +49,12 @@ func (e SinHistoricoError) Error() string {
 }
 
 type Planificador struct {
-	reserva   PorcentajeReserva
+	reserva   PorcentajeBalsa
 	historico map[time.Time]RegistroClimatico
 	plan      Plan
 }
 
-func NewPlanificador(reserva PorcentajeReserva) (*Planificador, error) {
+func NewPlanificador(reserva PorcentajeBalsa) (*Planificador, error) {
 	if reserva < MinimoReserva || reserva > MaximoReserva {
 		return nil, PorcentajeReservaFueraDeRangoError{Porcentaje: reserva}
 	}
@@ -110,29 +108,29 @@ func (p *Planificador) necesidadEsperada(dia time.Time) (Milimetros, error) {
 	return suma / Milimetros(anios), nil
 }
 
-func repartir(necesidades Necesidades, reserva PorcentajeReserva) Plan {
-	tope := PorcentajeDiario(reserva * ProporcionMaximaDiaria)
-	plan := proporcional(necesidades, PorcentajeDiario(reserva))
-	excedido := slices.IndexFunc(plan[:], func(porcentaje PorcentajeDiario) bool {
+func repartir(necesidades Necesidades, reserva PorcentajeBalsa) Plan {
+	tope := reserva * ProporcionMaximaDiaria
+	plan := proporcional(necesidades, reserva)
+	excedido := slices.IndexFunc(plan[:], func(porcentaje PorcentajeBalsa) bool {
 		return porcentaje > tope
 	})
 	if excedido < 0 {
 		return plan
 	}
 	necesidades[excedido] = 0
-	plan = proporcional(necesidades, PorcentajeDiario(reserva)-tope)
+	plan = proporcional(necesidades, reserva-tope)
 	plan[excedido] = tope
 	return plan
 }
 
-func proporcional(necesidades Necesidades, cantidad PorcentajeDiario) Plan {
+func proporcional(necesidades Necesidades, cantidad PorcentajeBalsa) Plan {
 	var plan Plan
 	total := necesidades.total()
 	if total == 0 {
 		return plan
 	}
 	for i, necesidad := range necesidades {
-		plan[i] = cantidad * PorcentajeDiario(necesidad/total)
+		plan[i] = cantidad * PorcentajeBalsa(necesidad/total)
 	}
 	return plan
 }
