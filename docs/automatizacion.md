@@ -2,9 +2,17 @@
 
 ## Gestor de dependencias
 
-OptiBalsa utiliza [Go Modules](https://go.dev/ref/mod), integrado en Go, para gestionar las dependencias del proyecto.
+Se utiliza [Go Modules](https://go.dev/ref/mod), integrado en Go, para gestionar las dependencias del proyecto.
 
 Actualmente el proyecto no tiene dependencias externas, por lo que `go mod download` no descarga ningún módulo adicional. Esta orden se utiliza en la tarea `install` para que siga siendo válida cuando se incorporen dependencias.
+
+### Criterios
+
+- **Tiempo de instalación:** en un entorno vacío, como un contenedor o un workflow, hay que preparar el gestor antes de lanzar ninguna tarea. Se considerará mejor el que menos tiempo tarde en estar listo. 
+
+- **Tiempo que añade a `check`:** las tareas se lanzarán en cada cambio. Se compara con lo que tarda la misma orden sin ningún gestor, y se considera la que menos tiempo sume.
+
+
 
 ## Gestor de tareas
 
@@ -15,16 +23,10 @@ Se han considerado cuatro herramientas. No se han incluido Just y Task porque en
 - **[goyek](https://github.com/goyek/goyek):** las tareas se escriben en Go, en un módulo del propio proyecto. Resulta interesante porque en un proyecto escrito en Go permite definir las tareas con el mismo lenguaje y sus herramientas.
 - **[mise](https://mise.jdx.dev/):** las tareas se definen en un `mise.toml`. Resulta interesante porque, además de ejecutar tareas, puede gestionar las versiones de las herramientas que necesita el proyecto.
 
-### Criterios
 
-- **Tiempo de preparación:** en un entorno vacío, como un contenedor o un workflow, hay que preparar el gestor antes de lanzar ninguna tarea. Se considera aceptable si queda disponible en menos de 10 s.
-- **Tiempo que añade a `check`:** las tareas se lanzarán en cada cambio. Se compara con lo que tarda la misma orden sin ningún gestor, y se considera aceptable si añade menos de 50 ms por ejecución.
-
-Entre las herramientas que cumplan los dos criterios, se elige la que menos tiempo sume.
 
 ### Pruebas
 
-Las pruebas se han realizado en contenedores creados a partir de `golang:1.26.10-bookworm`, que contiene la misma versión de Go declarada por el proyecto. La preparación de cada herramienta se ha medido en un contenedor nuevo.
 
 En las cuatro herramientas, `check` ejecuta `gofmt -e -l .`, que comprueba la sintaxis de los ficheros Go sin modificarlos ni compilar el proyecto.
 
