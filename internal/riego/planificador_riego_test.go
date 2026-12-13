@@ -25,7 +25,7 @@ func registrar(t *testing.T, planificador *Planificador, fecha time.Time, regist
 	}
 }
 
-func planificadorConNecesidadesRiego(t *testing.T, necesidadesRiego NecesidadesRiego) *Planificador {
+func planificar(t *testing.T, necesidadesRiego NecesidadesRiego) Plan {
 	t.Helper()
 	planificador := crearPlanificador(t, 80)
 	for atras := 1; atras <= AniosHistorico; atras++ {
@@ -33,24 +33,11 @@ func planificadorConNecesidadesRiego(t *testing.T, necesidadesRiego NecesidadesR
 			registrar(t, planificador, inicioPeriodo.AddDate(-atras, 0, i), crearRegistro(t, 0, necesidadRiego))
 		}
 	}
-	return planificador
-}
-
-func planificar(t *testing.T, necesidadesRiego NecesidadesRiego) Plan {
-	t.Helper()
-	plan, err := planificadorConNecesidadesRiego(t, necesidadesRiego).Planificar(inicioPeriodo)
+	plan, err := planificador.Planificar(inicioPeriodo)
 	if err != nil {
 		t.Fatal(err)
 	}
 	return plan
-}
-
-func comprobarError[E error](t *testing.T, err error) {
-	t.Helper()
-	var esperado E
-	if !errors.As(err, &esperado) {
-		t.Fatalf("se esperaba %T, se obtuvo %v", esperado, err)
-	}
 }
 
 func suma(plan Plan) PorcentajeBalsa {
@@ -67,8 +54,9 @@ func casiIgual(a, b PorcentajeBalsa) bool {
 
 func TestNewPlanificadorRechazaReservaFueraDeRango(t *testing.T) {
 	for _, reserva := range []PorcentajeBalsa{MinimoReserva - 1, MaximoReserva + 0.1} {
-		_, err := NewPlanificador(reserva)
-		comprobarError[PorcentajeReservaFueraDeRangoError](t, err)
+		if _, err := NewPlanificador(reserva); !errors.Is(err, PorcentajeReservaFueraDeRangoError{Porcentaje: reserva}) {
+			t.Errorf("reserva %v: se esperaba PorcentajeReservaFueraDeRangoError, se obtuvo %v", reserva, err)
+		}
 	}
 }
 
@@ -81,7 +69,9 @@ func TestNewPlanificadorAceptaReservaEnLosLimites(t *testing.T) {
 func TestRegistrarClimaRechazaFechaRepetida(t *testing.T) {
 	planificador, fecha := crearPlanificador(t, 80), time.Date(2015, time.December, 29, 0, 0, 0, 0, time.UTC)
 	registrar(t, planificador, fecha, crearRegistro(t, 0, 6))
-	comprobarError[FechaRepetidaError](t, planificador.RegistrarClima(fecha.Add(12*time.Hour), crearRegistro(t, 0, 6)))
+	if err := planificador.RegistrarClima(fecha.Add(12*time.Hour), crearRegistro(t, 0, 6)); !errors.Is(err, FechaRepetidaError{Fecha: fecha}) {
+		t.Errorf("se esperaba FechaRepetidaError para el %v, se obtuvo %v", fecha, err)
+	}
 }
 
 func TestNecesidadRiegoEsperadaEsLaMediaDeCadaAnio(t *testing.T) {
@@ -92,11 +82,6 @@ func TestNecesidadRiegoEsperadaEsLaMediaDeCadaAnio(t *testing.T) {
 	if necesidadRiego, err := planificador.necesidadRiegoEsperada(dia); err != nil || necesidadRiego != 3 {
 		t.Errorf("se esperaba una necesidad de riego de 3.00 sin error, se obtuvo %.2f y %v", necesidadRiego, err)
 	}
-}
-
-func TestNecesidadRiegoEsperadaFallaSinHistoricoDelDia(t *testing.T) {
-	_, err := crearPlanificador(t, 80).necesidadRiegoEsperada(inicioPeriodo)
-	comprobarError[SinHistoricoError](t, err)
 }
 
 func TestPlanificarSinHistoricoIndicaElPrimerDia(t *testing.T) {
