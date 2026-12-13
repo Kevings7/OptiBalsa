@@ -1,16 +1,8 @@
 # Tests
 
-## Herramientas
-
-En Go, las herramientas de test se reparten en tres niveles:
-
-- **Biblioteca de aserciones:** las funciones que comparan el resultado obtenido con el esperado.
-- **Framework de test:** la estructura de los tests (funciones de test, subtests, funciones auxiliares, fallos que detienen el test).
-- **Ejecutor de tests de línea de órdenes:** el programa que encuentra los tests, los compila, los ejecuta e informa del resultado.
-
 Las opciones se han buscado en la sección de testing de [Awesome Go](https://github.com/avelino/awesome-go#testing) y en [pkg.go.dev](https://pkg.go.dev/), considerando solo las que funcionan con `go test`.
 
-### Bibliotecas de aserciones
+## Bibliotecas de aserciones
 
 Criterios, que salen de lo que tienen que comprobar los tests de OptiBalsa:
 
@@ -26,7 +18,7 @@ Opciones:
 
 Solo la biblioteca estándar cumple los dos criterios, así que se usa **la biblioteca estándar, sin biblioteca de aserciones**.
 
-### Framework de test
+## Framework de test
 
 Criterio: **poder reutilizar las funciones auxiliares de los tests.** Los tests de OptiBalsa preparan los datos con funciones auxiliares (`crearPlanificador`, `registrar`, `planificar`…) que reciben un `*testing.T` y paran el test si algo falla.
 
@@ -35,7 +27,7 @@ Criterio: **poder reutilizar las funciones auxiliares de los tests.** Los tests 
 
 Se usa **el paquete `testing`**.
 
-### Ejecutor de tests
+## Ejecutor de tests
 
 Criterio: **no escribir en el directorio del proyecto, o poder configurar dónde escribe.** En el siguiente objetivo los tests se ejecutarán en un contenedor con el directorio del proyecto montado en solo lectura. Este criterio solo afecta al ejecutor, porque es el que compila y guarda ficheros; una función que compara dos valores no escribe en ningún sitio.
 
