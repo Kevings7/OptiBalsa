@@ -1,37 +1,72 @@
-# Tests
+# Herramientas de test
 
-Las opciones se han buscado en la sección de testing de [Awesome Go](https://github.com/avelino/awesome-go#testing) y en [pkg.go.dev](https://pkg.go.dev/), considerando solo las que funcionan con `go test`.
 
-## Bibliotecas de aserciones
+Respecto a la elección de las herramientas, se muestra ligeramente las ventajas que puede ofrecer cada una. 
 
-Criterios, que salen de lo que tienen que comprobar los tests de OptiBalsa:
+Para cada test, uso el mismo criterio, **el tiempo medio de `go test -count=1`** medido con [hyperfine](https://github.com/sharkdp/hyperfine) (`--warmup 3 --runs 30`). Es lo que tarda `make test` cada vez que lo lanzo, e incluye compilar, enlazar y ejecutar el test. 
 
-- **Comparar con tolerancia los tipos del dominio, sin convertirlos.** El plan de riego son porcentajes de tipo `PorcentajeBalsa`, y dos repartos correctos pueden diferir en el último decimal por redondeo.
-- **Comprobar el tipo de un error.** Los errores del dominio son tipos propios (`PorcentajeReservaFueraDeRangoError`, `SinHistoricoError`…), y hay que comprobar que se devuelve el error correcto, con sus datos, no solo que hay un error.
+Si las medias ± σ de dos opciones son iguales, se cuenta como empate, a desempate del criterio  de las ventajas que pueden ofrecer las diferentes opciones.
+
+El test que escribo con cada opción es el de un solo día con necesidad de riego: con una reserva del 80 % y necesidades de 0, 0 y 5 mm, el día 3 tiene que recibir 40. Cada opción va en un módulo aparte, fuera del repositorio, con una copia de `planificador_riego.go` y `registro_climatico.go`.
+
+Las opciones las he sacado de la sección de testing de [Awesome Go](https://github.com/avelino/awesome-go#testing).
+
+## Biblioteca de aserciones
 
 Opciones:
 
-- **Ninguna, solo la biblioteca estándar.** El paquete `testing` no trae aserciones: se compara con `if` y se informa del fallo con `t.Errorf`. Para el error está [`errors.Is`](https://pkg.go.dev/errors#Is), y la tolerancia se resuelve con `math.Abs` en una función auxiliar de tres líneas, `casiIgual(a, b PorcentajeBalsa)`, que recibe directamente los valores del plan. Cumple los dos criterios.
-- **[testify](https://github.com/stretchr/testify) (`assert`):** tiene `ErrorAs` para el tipo de error, pero `InDelta` [solo reconoce los tipos numéricos predeclarados](https://github.com/stretchr/testify/blob/master/assert/assertions.go) (`float64`, `int`…) y `time.Duration`: con un `PorcentajeBalsa` falla con «Parameters must be numerical», y hay que convertir cada valor con `float64()`. No cumple el primer criterio.
-- **[gotest.tools](https://pkg.go.dev/gotest.tools/v3/assert) (`assert`):** tiene `ErrorType` para el tipo de error, pero no compara con tolerancia: necesita además las opciones de [go-cmp](https://pkg.go.dev/github.com/google/go-cmp/cmp/cmpopts#EquateApprox). No cumple el primer criterio por sí sola.
-- **[quicktest](https://github.com/frankban/quicktest):** tiene `ErrorAs`, pero la tolerancia también depende de go-cmp. No cumple el primer criterio por sí sola.
+- Ninguna biblioteca: comparar con un `if` y marcar el fallo con `t.Errorf` del paquete `testing`.
+- [testify](https://github.com/stretchr/testify), con `assert.InDelta`: cada comprobación cabe en una línea.
+- [go-cmp](https://github.com/google/go-cmp), con `cmp.Diff` y `cmpopts.EquateApprox`: muestra qué cambia entre dos valores.
+- [shoenig/test](https://github.com/shoenig/test), con `test.InDelta`: es genérica, así que compara con tolerancia los tipos del proyecto, como `PorcentajeBalsa`, sin convertirlos a `float64`.
 
-Solo la biblioteca estándar cumple los dos criterios, así que se usa **la biblioteca estándar, sin biblioteca de aserciones**.
+![Tiempos de las bibliotecas de aserciones](img/aserciones.png)
+
+Sin biblioteca tarda 145,4 ms ± 1,6 ms, shoenig/test 156,2 ms ± 2,2 ms, go-cmp 172,0 ms ± 4,2 ms y testify 249,1 ms ± 3,4 ms. 
+
+Sin biblioteca gana por tiempo, así que gana sin biblioteca. 
 
 ## Framework de test
 
-Criterio: **poder reutilizar las funciones auxiliares de los tests.** Los tests de OptiBalsa preparan los datos con funciones auxiliares (`crearPlanificador`, `registrar`, `planificar`…) que reciben un `*testing.T` y paran el test si algo falla.
+Opciones:
 
-- **Paquete [`testing`](https://pkg.go.dev/testing):** forma parte de Go, y cada test recibe un `*testing.T` que se pasa a las funciones auxiliares. Cumple el criterio.
-- **[Ginkgo](https://onsi.github.io/ginkgo/):** dentro de cada `It` no hay un `*testing.T`, así que las funciones auxiliares no se pueden reutilizar y cada paso se tiene que repetir con `Expect`. No cumple el criterio.
+- El paquete [`testing`](https://pkg.go.dev/testing), que viene con Go.
+- [Ginkgo](https://github.com/onsi/ginkgo), con bloques `Describe` e `It`.
+- [GoConvey](https://github.com/smartystreets/goconvey), con bloques `Convey` y comprobaciones con `So`.
+- [goblin](https://github.com/franela/goblin), con bloques `Describe` e `It` al estilo de Mocha.
+- [gocheck](https://github.com/go-check/check), con los tests como métodos de una suite.
+- [testcase](https://github.com/adamluzsi/testcase), con especificaciones (`NewSpec`).
+- La suite de [testify](https://github.com/stretchr/testify), con los tests como métodos de una suite.
+- [gosuite](https://github.com/pavlo/gosuite), con suites sobre los subtests de `testing`.
+- [biff](https://github.com/fulldump/biff), con caminos alternativos (`Alternative`).
+- [Testo](https://github.com/ozontech/testo), con suites y plugins.
+- [godog](https://github.com/cucumber/godog), con los tests escritos como escenarios en un fichero `.feature`.
+>
+![Tiempos de los frameworks de test](img/framework.png)
 
-Se usa **el paquete `testing`**.
+`testing` tarda 147,1 ms ± 3,2 ms. goblin (153,6 ms ± 2,7 ms) y biff (154,9 ms ± 4,7 ms) quedan muy cerca, y el resto, por detrás. Repito la medida con los tres primeros:
+
+![Desempate entre testing, goblin y biff](img/frameworks-desempate.png)
+
+`testing` (145,0 ms ± 2,5 ms) y goblin (148,6 ms ± 4,6 ms) empatan, y biff (152,3 ms ± 2,4 ms) queda detrás. Con el empate, uso `testing`, que ya viene con Go.
 
 ## Ejecutor de tests
 
-Criterio: **no escribir en el directorio del proyecto, o poder configurar dónde escribe.** En el siguiente objetivo los tests se ejecutarán en un contenedor con el directorio del proyecto montado en solo lectura. Este criterio solo afecta al ejecutor, porque es el que compila y guarda ficheros; una función que compara dos valores no escribe en ningún sitio.
+Opciones:
 
-- **`go test`:** forma parte de Go. No escribe en el directorio de los fuentes: compila los tests en un directorio temporal y guarda su caché en `GOCACHE`, y los dos lugares se pueden configurar con las variables `GOTMPDIR` y `GOCACHE`.
-- **[gotestsum](https://github.com/gotestyourself/gotestsum):** ejecuta `go test` por debajo y cambia el formato de la salida; solo escribe un fichero si se le pide un informe JUnit. Como el que compila y ejecuta es `go test`, cumple el criterio igual que este, sin aportar nada más.
+- [`go test`](https://pkg.go.dev/cmd/go#hdr-Test_packages), que viene con Go.
+- La orden `ginkgo`, que trae [Ginkgo](https://github.com/onsi/ginkgo) para lanzar los tests desde la terminal.
+- [gotestsum](https://github.com/gotestyourself/gotestsum), que lanza `go test` y cambia el formato de la salida.
+- [richgo](https://github.com/kyoh86/richgo), que lanza `go test`, coloreando la salida haciendola más agradable a la vista. 
 
-Se usa **`go test`**, lanzado con `make test`.
+Otra opción es GoConvey, que también trae una orden, pero arranca un servidor web que muestra los resultados en el navegador, en lugar de lanzar los tests.
+
+![Los cuatro ejecutores pasan los tests](img/pasaTest.png)
+
+![Tiempos de los ejecutores](img/testTiempo.png)
+
+`go test` tarda 144,1 ms ± 2,7 ms, gotestsum 152,4 ms ± 2,6 ms, richgo 152,2 ms ± 5,8 ms y `ginkgo` 157,0 ms ± 4,6 ms. Como richgo se solapa con `go test`, se vuelve a repetir  la medida con los tres más rápidos y 150 ejecuciones:
+
+![Desempate entre los ejecutores](img/testRepeticion.png)
+
+`go test` (148,4 ms ± 4,4 ms), richgo (153,1 ms ± 4,1 ms) y gotestsum (153,6 ms ± 2,5 ms) empatan. Uso `go test`, lanzado con `make test`, una salida colorida no aporta nada. 
