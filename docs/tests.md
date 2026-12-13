@@ -14,13 +14,13 @@ Las opciones se han buscado en la sección de testing de [Awesome Go](https://gi
 
 Criterios, que salen de lo que tienen que comprobar los tests de OptiBalsa:
 
-- **Comparar con tolerancia los tipos del dominio, sin convertirlos.** El plan de riego son porcentajes de tipo `PorcentajeDiario`, y dos repartos correctos pueden diferir en el último decimal por redondeo.
-- **Comprobar el tipo de un error.** Los errores del dominio son tipos propios (`HumedadFueraDeRangoError`, `PorcentajeReservaFueraDeRangoError`…), y hay que comprobar que se devuelve el tipo correcto, no solo que hay un error.
+- **Comparar con tolerancia los tipos del dominio, sin convertirlos.** El plan de riego son porcentajes de tipo `PorcentajeBalsa`, y dos repartos correctos pueden diferir en el último decimal por redondeo.
+- **Comprobar el tipo de un error.** Los errores del dominio son tipos propios (`PorcentajeReservaFueraDeRangoError`, `SinHistoricoError`…), y hay que comprobar que se devuelve el error correcto, con sus datos, no solo que hay un error.
 
 Opciones:
 
-- **Ninguna, solo la biblioteca estándar.** El paquete `testing` no trae aserciones: se compara con `if` y se informa del fallo con `t.Errorf`. Para el tipo de error está [`errors.As`](https://pkg.go.dev/errors#As), y la tolerancia se resuelve con `math.Abs` en una función auxiliar de tres líneas, `casiIgual(a, b PorcentajeDiario)`, que recibe directamente los valores del plan. Cumple los dos criterios.
-- **[testify](https://github.com/stretchr/testify) (`assert`):** tiene `ErrorAs` para el tipo de error, pero `InDelta` [solo reconoce los tipos numéricos predeclarados](https://github.com/stretchr/testify/blob/master/assert/assertions.go) (`float64`, `int`…) y `time.Duration`: con un `PorcentajeDiario` falla con «Parameters must be numerical», y hay que convertir cada valor con `float64()`. No cumple el primer criterio.
+- **Ninguna, solo la biblioteca estándar.** El paquete `testing` no trae aserciones: se compara con `if` y se informa del fallo con `t.Errorf`. Para el error está [`errors.Is`](https://pkg.go.dev/errors#Is), y la tolerancia se resuelve con `math.Abs` en una función auxiliar de tres líneas, `casiIgual(a, b PorcentajeBalsa)`, que recibe directamente los valores del plan. Cumple los dos criterios.
+- **[testify](https://github.com/stretchr/testify) (`assert`):** tiene `ErrorAs` para el tipo de error, pero `InDelta` [solo reconoce los tipos numéricos predeclarados](https://github.com/stretchr/testify/blob/master/assert/assertions.go) (`float64`, `int`…) y `time.Duration`: con un `PorcentajeBalsa` falla con «Parameters must be numerical», y hay que convertir cada valor con `float64()`. No cumple el primer criterio.
 - **[gotest.tools](https://pkg.go.dev/gotest.tools/v3/assert) (`assert`):** tiene `ErrorType` para el tipo de error, pero no compara con tolerancia: necesita además las opciones de [go-cmp](https://pkg.go.dev/github.com/google/go-cmp/cmp/cmpopts#EquateApprox). No cumple el primer criterio por sí sola.
 - **[quicktest](https://github.com/frankban/quicktest):** tiene `ErrorAs`, pero la tolerancia también depende de go-cmp. No cumple el primer criterio por sí sola.
 
@@ -28,44 +28,12 @@ Solo la biblioteca estándar cumple los dos criterios, así que se usa **la bibl
 
 ### Framework de test
 
-Criterio: **cuánto hay que escribir para el mismo test.** Se compara `TestPlanificarConUnSoloDiaConNecesidadLeAsignaSoloLaMitad` escrito con cada opción.
+Criterio: **poder reutilizar las funciones auxiliares de los tests.** Los tests de OptiBalsa preparan los datos con funciones auxiliares (`crearPlanificador`, `registrar`, `planificar`…) que reciben un `*testing.T` y paran el test si algo falla.
 
-Con el paquete [`testing`](https://pkg.go.dev/testing), que forma parte de Go:
+- **Paquete [`testing`](https://pkg.go.dev/testing):** forma parte de Go, y cada test recibe un `*testing.T` que se pasa a las funciones auxiliares. Cumple el criterio.
+- **[Ginkgo](https://onsi.github.io/ginkgo/):** dentro de cada `It` no hay un `*testing.T`, así que las funciones auxiliares no se pueden reutilizar y cada paso se tiene que repetir con `Expect`. No cumple el criterio.
 
-```go
-func TestPlanificarConUnSoloDiaConNecesidadLeAsignaSoloLaMitad(t *testing.T) {
-	plan := planificar(t, Necesidades{0, 0, 5})
-	if !casiIgual(plan[2], 40) || !casiIgual(suma(plan), 40) {
-		t.Errorf("se esperaba 40 solo para el día 3 y suma 40, se obtuvo %v", plan)
-	}
-}
-```
-
-Con [Ginkgo](https://onsi.github.io/ginkgo/) y Gomega:
-
-```go
-var _ = Describe("Planificar", func() {
-	It("asigna solo la mitad de la reserva cuando un único día tiene necesidad", func() {
-		planificador, err := NewPlanificador(80)
-		Expect(err).NotTo(HaveOccurred())
-		for atras := 1; atras <= AniosHistorico; atras++ {
-			for i, necesidad := range Necesidades{0, 0, 5} {
-				registro, err := NewRegistroClimatico(30, 40, 2, 25, 0, necesidad)
-				Expect(err).NotTo(HaveOccurred())
-				Expect(planificador.RegistrarClima(inicioPeriodo.AddDate(-atras, 0, i), registro)).To(Succeed())
-			}
-		}
-		plan, err := planificador.Planificar(inicioPeriodo)
-		Expect(err).NotTo(HaveOccurred())
-		Expect(float64(plan[2])).To(BeNumerically("~", 40, 1e-9))
-		Expect(suma(plan)).To(BeNumerically("~", 40, 1e-9))
-	})
-})
-```
-
-Ginkgo además necesita una función `TestXxx` que llame a `RunSpecs` para lanzar la suite.
-
-Las funciones auxiliares de los tests (`planificar`, `crearRegistro`…) reciben un `*testing.T`, y dentro de `It` Ginkgo no lo proporciona, así que no se pueden reutilizar y cada paso se repite con `Expect`. Se usa **el paquete `testing`**.
+Se usa **el paquete `testing`**.
 
 ### Ejecutor de tests
 
