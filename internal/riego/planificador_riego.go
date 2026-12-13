@@ -96,9 +96,7 @@ func (p *Planificador) necesidadRiegoEsperada(dia time.Time) (Milimetros, error)
 	var suma Milimetros
 	var anios int
 	for atras := 1; atras <= AniosHistorico; atras++ {
-		anterior := mismoDiaAnios(dia, atras)
-		registro, existe := p.historico[anterior]
-		if existe && anterior.Month() == dia.Month() {
+		if registro, existe := p.historico[dia.AddDate(-atras, 0, 0)]; existe {
 			suma += registro.NecesidadRiego()
 			anios++
 		}
@@ -126,7 +124,10 @@ func repartir(necesidadesRiego NecesidadesRiego, reserva PorcentajeBalsa) Plan {
 
 func proporcional(necesidadesRiego NecesidadesRiego, cantidad PorcentajeBalsa) Plan {
 	var plan Plan
-	total := necesidadesRiego.total()
+	var total Milimetros
+	for _, necesidadRiego := range necesidadesRiego {
+		total += necesidadRiego
+	}
 	if total == 0 {
 		return plan
 	}
@@ -136,18 +137,6 @@ func proporcional(necesidadesRiego NecesidadesRiego, cantidad PorcentajeBalsa) P
 	return plan
 }
 
-func (n NecesidadesRiego) total() Milimetros {
-	var total Milimetros
-	for _, necesidadRiego := range n {
-		total += necesidadRiego
-	}
-	return total
-}
-
 func soloDia(fecha time.Time) time.Time {
 	return time.Date(fecha.Year(), fecha.Month(), fecha.Day(), 0, 0, 0, 0, time.UTC)
-}
-
-func mismoDiaAnios(dia time.Time, atras int) time.Time {
-	return time.Date(dia.Year()-atras, dia.Month(), dia.Day(), 0, 0, 0, 0, time.UTC)
 }
