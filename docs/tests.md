@@ -1,11 +1,8 @@
 # Herramientas de test
 
-
-Respecto a la elección de las herramientas, se muestra ligeramente las ventajas que puede ofrecer cada una. 
-
 Para cada test, uso el mismo criterio, **el tiempo medio de `go test -count=1`** medido con [hyperfine](https://github.com/sharkdp/hyperfine) (`--warmup 3 --runs 30`). Es lo que tarda `make test` cada vez que lo lanzo, e incluye compilar, enlazar y ejecutar el test. 
 
-Si las medias ± σ de dos opciones son iguales, se cuenta como empate, a desempate del criterio  de las ventajas que pueden ofrecer las diferentes opciones.
+Si las medias ± σ de dos opciones son prácticamente iguales (se solapan ), se cuenta como empate, cualquiera vale.
 
 El test que escribo con cada opción es el de un solo día con necesidad de riego: con una reserva del 80 % y necesidades de 0, 0 y 5 mm, el día 3 tiene que recibir 40. Cada opción va en un módulo aparte, fuera del repositorio, con una copia de `planificador_riego.go` y `registro_climatico.go`.
 
@@ -24,7 +21,7 @@ Opciones:
 
 Sin biblioteca tarda 145,4 ms ± 1,6 ms, shoenig/test 156,2 ms ± 2,2 ms, go-cmp 172,0 ms ± 4,2 ms y testify 249,1 ms ± 3,4 ms. 
 
-Sin biblioteca gana por tiempo, así que gana sin biblioteca. 
+Sin biblioteca es la más rápida, no se solapa con ninguna,  por lo que gana.
 
 ## Framework de test
 
@@ -41,7 +38,10 @@ Opciones:
 - [biff](https://github.com/fulldump/biff), con caminos alternativos (`Alternative`).
 - [Testo](https://github.com/ozontech/testo), con suites y plugins.
 - [godog](https://github.com/cucumber/godog), con los tests escritos como escenarios en un fichero `.feature`.
->
+
+
+Todos pasan el test y detectan el fallo cuando espero 41 en lugar de 40.
+
 ![Tiempos de los frameworks de test](img/framework.png)
 
 `testing` tarda 147,1 ms ± 3,2 ms. goblin (153,6 ms ± 2,7 ms) y biff (154,9 ms ± 4,7 ms) quedan muy cerca, y el resto, por detrás. Repito la medida con los tres primeros:
@@ -57,9 +57,11 @@ Opciones:
 - [`go test`](https://pkg.go.dev/cmd/go#hdr-Test_packages), que viene con Go.
 - La orden `ginkgo`, que trae [Ginkgo](https://github.com/onsi/ginkgo) para lanzar los tests desde la terminal.
 - [gotestsum](https://github.com/gotestyourself/gotestsum), que lanza `go test` y cambia el formato de la salida.
-- [richgo](https://github.com/kyoh86/richgo), que lanza `go test`, coloreando la salida haciendola más agradable a la vista. 
+- [richgo](https://github.com/kyoh86/richgo), que lanza `go test`, coloreando la salida haciéndola más agradable a la vista. 
 
 Otra opción es GoConvey, que también trae una orden, pero arranca un servidor web que muestra los resultados en el navegador, en lugar de lanzar los tests.
+
+Aquí mido con los 13 tests de OptiBalsa.
 
 ![Los cuatro ejecutores pasan los tests](img/pasaTest.png)
 
@@ -69,4 +71,4 @@ Otra opción es GoConvey, que también trae una orden, pero arranca un servidor 
 
 ![Desempate entre los ejecutores](img/testRepeticion.png)
 
-`go test` (148,4 ms ± 4,4 ms), richgo (153,1 ms ± 4,1 ms) y gotestsum (153,6 ms ± 2,5 ms) empatan. Uso `go test`, lanzado con `make test`, una salida colorida no aporta nada. 
+`go test` (148,4 ms ± 4,4 ms), richgo (153,1 ms ± 4,1 ms) y gotestsum (153,6 ms ± 2,5 ms) empatan. Uso `go test`, lanzado con `make test`. 
