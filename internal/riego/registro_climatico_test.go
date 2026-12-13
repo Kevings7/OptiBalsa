@@ -40,15 +40,15 @@ func TestNewRegistroClimaticoAceptaValoresValidos(t *testing.T) {
 	crearRegistro(t, 0, 6)
 }
 
-func TestNecesidadEsLaEToMenosLaPrecipitacionSinSerNegativa(t *testing.T) {
+func TestNecesidadRiegoEsLaEToMenosLaPrecipitacionSinSerNegativa(t *testing.T) {
 	casos := map[string][3]Milimetros{
 		"día seco":                   {0, 6, 6},
 		"día con algo de lluvia":     {2, 6, 4},
 		"día con más lluvia que ETo": {10, 6, 0},
 	}
 	for descripcion, c := range casos {
-		if necesidad := crearRegistro(t, c[0], c[1]).Necesidad(); necesidad != c[2] {
-			t.Errorf("%s: se esperaba %.2f, se obtuvo %.2f", descripcion, c[2], necesidad)
+		if necesidadRiego := crearRegistro(t, c[0], c[1]).NecesidadRiego(); necesidadRiego != c[2] {
+			t.Errorf("%s: se esperaba %.2f, se obtuvo %.2f", descripcion, c[2], necesidadRiego)
 		}
 	}
 }

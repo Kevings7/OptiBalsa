@@ -68,6 +68,6 @@ func comprobarNoNegativos(viento VelocidadViento, radiacion Radiacion, precipita
 	return nil
 }
 
-func (r RegistroClimatico) Necesidad() Milimetros {
+func (r RegistroClimatico) NecesidadRiego() Milimetros {
 	return max(r.eto-r.precipitacion, 0)
 }

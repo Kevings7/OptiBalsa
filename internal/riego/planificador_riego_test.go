@@ -25,20 +25,20 @@ func registrar(t *testing.T, planificador *Planificador, fecha time.Time, regist
 	}
 }
 
-func planificadorConNecesidades(t *testing.T, necesidades Necesidades) *Planificador {
+func planificadorConNecesidadesRiego(t *testing.T, necesidadesRiego NecesidadesRiego) *Planificador {
 	t.Helper()
 	planificador := crearPlanificador(t, 80)
 	for atras := 1; atras <= AniosHistorico; atras++ {
-		for i, necesidad := range necesidades {
-			registrar(t, planificador, inicioPeriodo.AddDate(-atras, 0, i), crearRegistro(t, 0, necesidad))
+		for i, necesidadRiego := range necesidadesRiego {
+			registrar(t, planificador, inicioPeriodo.AddDate(-atras, 0, i), crearRegistro(t, 0, necesidadRiego))
 		}
 	}
 	return planificador
 }
 
-func planificar(t *testing.T, necesidades Necesidades) Plan {
+func planificar(t *testing.T, necesidadesRiego NecesidadesRiego) Plan {
 	t.Helper()
-	plan, err := planificadorConNecesidades(t, necesidades).Planificar(inicioPeriodo)
+	plan, err := planificadorConNecesidadesRiego(t, necesidadesRiego).Planificar(inicioPeriodo)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -84,18 +84,18 @@ func TestRegistrarClimaRechazaFechaRepetida(t *testing.T) {
 	comprobarError[FechaRepetidaError](t, planificador.RegistrarClima(fecha.Add(12*time.Hour), crearRegistro(t, 0, 6)))
 }
 
-func TestNecesidadEsperadaEsLaMediaDeLaNecesidadDeCadaAnio(t *testing.T) {
+func TestNecesidadRiegoEsperadaEsLaMediaDeCadaAnio(t *testing.T) {
 	planificador, dia := crearPlanificador(t, 80), inicioPeriodo.AddDate(0, 0, 2)
 	registrar(t, planificador, dia.AddDate(-1, 0, 0), crearRegistro(t, 0, 6))
 	registrar(t, planificador, dia.AddDate(-2, 0, 0), crearRegistro(t, 30, 6))
 	registrar(t, planificador, dia.AddDate(-AniosHistorico-1, 0, 0), crearRegistro(t, 0, 100))
-	if necesidad, err := planificador.necesidadEsperada(dia); err != nil || necesidad != 3 {
-		t.Errorf("se esperaba una necesidad de 3.00 sin error, se obtuvo %.2f y %v", necesidad, err)
+	if necesidadRiego, err := planificador.necesidadRiegoEsperada(dia); err != nil || necesidadRiego != 3 {
+		t.Errorf("se esperaba una necesidad de riego de 3.00 sin error, se obtuvo %.2f y %v", necesidadRiego, err)
 	}
 }
 
-func TestNecesidadEsperadaFallaSinHistoricoDelDia(t *testing.T) {
-	_, err := crearPlanificador(t, 80).necesidadEsperada(inicioPeriodo)
+func TestNecesidadRiegoEsperadaFallaSinHistoricoDelDia(t *testing.T) {
+	_, err := crearPlanificador(t, 80).necesidadRiegoEsperada(inicioPeriodo)
 	comprobarError[SinHistoricoError](t, err)
 }
 
@@ -115,28 +115,28 @@ func TestPlanificarConHistoricoSoloDelPrimerDiaIndicaElSegundo(t *testing.T) {
 	}
 }
 
-func TestPlanificarRepartePorNecesidadSinSuperarLaReserva(t *testing.T) {
-	plan := planificar(t, Necesidades{8, 4, 0, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6})
+func TestPlanificarRepartePorNecesidadRiegoSinSuperarLaReserva(t *testing.T) {
+	plan := planificar(t, NecesidadesRiego{8, 4, 0, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6})
 	if !casiIgual(suma(plan), 80) || plan[0] <= plan[1] || plan[2] != 0 {
 		t.Errorf("se esperaba suma 80, día 1 mayor que día 2 y día 3 a 0, se obtuvo %v", plan)
 	}
 }
 
-func TestPlanificarSinNecesidadNoAsignaRiego(t *testing.T) {
-	if plan := planificar(t, Necesidades{}); suma(plan) != 0 {
+func TestPlanificarSinNecesidadRiegoNoAsignaAgua(t *testing.T) {
+	if plan := planificar(t, NecesidadesRiego{}); suma(plan) != 0 {
 		t.Errorf("se esperaba un plan vacío, se obtuvo %v", plan)
 	}
 }
 
 func TestPlanificarNingunDiaSuperaLaMitadDeLaReserva(t *testing.T) {
-	plan := planificar(t, Necesidades{20, 1, 1})
+	plan := planificar(t, NecesidadesRiego{20, 1, 1})
 	if !casiIgual(plan[0], 40) || !casiIgual(plan[1], 20) || !casiIgual(suma(plan), 80) {
 		t.Errorf("se esperaba 40 para el día 1, 20 para el día 2 y suma 80, se obtuvo %v", plan)
 	}
 }
 
-func TestPlanificarConUnSoloDiaConNecesidadLeAsignaSoloLaMitad(t *testing.T) {
-	plan := planificar(t, Necesidades{0, 0, 5})
+func TestPlanificarConUnSoloDiaConNecesidadRiegoLeAsignaSoloLaMitad(t *testing.T) {
+	plan := planificar(t, NecesidadesRiego{0, 0, 5})
 	if !casiIgual(plan[2], 40) || !casiIgual(suma(plan), 40) {
 		t.Errorf("se esperaba 40 solo para el día 3 y suma 40, se obtuvo %v", plan)
 	}
