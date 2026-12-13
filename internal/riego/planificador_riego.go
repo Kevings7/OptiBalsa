@@ -22,7 +22,7 @@ const (
 
 type Plan [DiasEntreRecargas]PorcentajeBalsa
 
-type Necesidades [DiasEntreRecargas]Milimetros
+type NecesidadesRiego [DiasEntreRecargas]Milimetros
 
 type PorcentajeReservaFueraDeRangoError struct {
 	Porcentaje PorcentajeBalsa
@@ -51,7 +51,6 @@ func (e SinHistoricoError) Error() string {
 type Planificador struct {
 	reserva   PorcentajeBalsa
 	historico map[time.Time]RegistroClimatico
-	plan      Plan
 }
 
 func NewPlanificador(reserva PorcentajeBalsa) (*Planificador, error) {
@@ -74,34 +73,33 @@ func (p *Planificador) RegistrarClima(fecha time.Time, registro RegistroClimatic
 }
 
 func (p *Planificador) Planificar(inicio time.Time) (Plan, error) {
-	necesidades, err := p.necesidadesDelPeriodo(soloDia(inicio))
+	necesidadesRiego, err := p.necesidadesRiegoDelPeriodo(soloDia(inicio))
 	if err != nil {
 		return Plan{}, err
 	}
-	p.plan = repartir(necesidades, p.reserva)
-	return p.plan, nil
+	return repartir(necesidadesRiego, p.reserva), nil
 }
 
-func (p *Planificador) necesidadesDelPeriodo(inicio time.Time) (Necesidades, error) {
-	var necesidades Necesidades
-	for i := range necesidades {
-		necesidad, err := p.necesidadEsperada(inicio.AddDate(0, 0, i))
+func (p *Planificador) necesidadesRiegoDelPeriodo(inicio time.Time) (NecesidadesRiego, error) {
+	var necesidadesRiego NecesidadesRiego
+	for i := range necesidadesRiego {
+		necesidadRiego, err := p.necesidadRiegoEsperada(inicio.AddDate(0, 0, i))
 		if err != nil {
-			return Necesidades{}, err
+			return NecesidadesRiego{}, err
 		}
-		necesidades[i] = necesidad
+		necesidadesRiego[i] = necesidadRiego
 	}
-	return necesidades, nil
+	return necesidadesRiego, nil
 }
 
-func (p *Planificador) necesidadEsperada(dia time.Time) (Milimetros, error) {
+func (p *Planificador) necesidadRiegoEsperada(dia time.Time) (Milimetros, error) {
 	var suma Milimetros
 	var anios int
 	for atras := 1; atras <= AniosHistorico; atras++ {
 		anterior := mismoDiaAnios(dia, atras)
 		registro, existe := p.historico[anterior]
 		if existe && anterior.Month() == dia.Month() {
-			suma += registro.Necesidad()
+			suma += registro.NecesidadRiego()
 			anios++
 		}
 	}
@@ -111,37 +109,37 @@ func (p *Planificador) necesidadEsperada(dia time.Time) (Milimetros, error) {
 	return suma / Milimetros(anios), nil
 }
 
-func repartir(necesidades Necesidades, reserva PorcentajeBalsa) Plan {
+func repartir(necesidadesRiego NecesidadesRiego, reserva PorcentajeBalsa) Plan {
 	tope := reserva * ProporcionMaximaDiaria
-	plan := proporcional(necesidades, reserva)
+	plan := proporcional(necesidadesRiego, reserva)
 	excedido := slices.IndexFunc(plan[:], func(porcentaje PorcentajeBalsa) bool {
 		return porcentaje > tope
 	})
 	if excedido < 0 {
 		return plan
 	}
-	necesidades[excedido] = 0
-	plan = proporcional(necesidades, reserva-tope)
+	necesidadesRiego[excedido] = 0
+	plan = proporcional(necesidadesRiego, reserva-tope)
 	plan[excedido] = tope
 	return plan
 }
 
-func proporcional(necesidades Necesidades, cantidad PorcentajeBalsa) Plan {
+func proporcional(necesidadesRiego NecesidadesRiego, cantidad PorcentajeBalsa) Plan {
 	var plan Plan
-	total := necesidades.total()
+	total := necesidadesRiego.total()
 	if total == 0 {
 		return plan
 	}
-	for i, necesidad := range necesidades {
-		plan[i] = cantidad * PorcentajeBalsa(necesidad/total)
+	for i, necesidadRiego := range necesidadesRiego {
+		plan[i] = cantidad * PorcentajeBalsa(necesidadRiego/total)
 	}
 	return plan
 }
 
-func (n Necesidades) total() Milimetros {
+func (n NecesidadesRiego) total() Milimetros {
 	var total Milimetros
-	for _, necesidad := range n {
-		total += necesidad
+	for _, necesidadRiego := range n {
+		total += necesidadRiego
 	}
 	return total
 }
