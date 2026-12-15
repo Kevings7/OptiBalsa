@@ -13,10 +13,9 @@ Las opciones las he sacado de la sección de testing de [Awesome Go](https://git
 Opciones:
 
 - Ninguna biblioteca: comparar con un `if` y marcar el fallo con `t.Errorf` del paquete `testing`.
-- [testify](https://github.com/stretchr/testify), con `assert.InDelta`: cada comprobación cabe en una línea.
-- [go-cmp](https://github.com/google/go-cmp), con `cmp.Diff` y `cmpopts.EquateApprox`: muestra qué cambia entre dos valores.
-- [shoenig/test](https://github.com/shoenig/test), con `test.InDelta`: es genérica, así que compara con tolerancia los tipos del proyecto, como `PorcentajeBalsa`, sin convertirlos a `float64`.
-
+- [testify](https://github.com/stretchr/testify), con `assert.InDelta`.
+- [go-cmp](https://github.com/google/go-cmp), con `cmp.Diff` y `cmpopts.EquateApprox`.
+- [shoenig/test](https://github.com/shoenig/test), con `test.InDelta`.
 ![Tiempos de las bibliotecas de aserciones](img/aserciones.png)
 
 Sin biblioteca tarda 145,4 ms ± 1,6 ms, shoenig/test 156,2 ms ± 2,2 ms, go-cmp 172,0 ms ± 4,2 ms y testify 249,1 ms ± 3,4 ms. 
