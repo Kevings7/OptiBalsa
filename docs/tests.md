@@ -61,7 +61,7 @@ Otra opción es GoConvey, que también trae una orden, pero arranca un servidor 
 
 Aquí mido con los 13 tests de OptiBalsa.
 
-![Los cuatro ejecutores pasan los tests](img/pasaTest.png)
+![Los dos ejecutores pasan los tests](img/pasatestGingkoyGo.png)
 
 ![Tiempos de los ejecutores](img/testTiempo.png)
 
