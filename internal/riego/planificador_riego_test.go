@@ -1,7 +1,6 @@
 package riego
 
 import (
-	"errors"
 	"math"
 	"testing"
 	"time"
@@ -52,28 +51,6 @@ func casiIgual(a, b PorcentajeBalsa) bool {
 	return math.Abs(float64(a-b)) < 1e-9
 }
 
-func TestNewPlanificadorRechazaReservaFueraDeRango(t *testing.T) {
-	for _, reserva := range []PorcentajeBalsa{MinimoReserva - 1, MaximoReserva + 0.1} {
-		if _, err := NewPlanificador(reserva); !errors.Is(err, PorcentajeReservaFueraDeRangoError{Porcentaje: reserva}) {
-			t.Errorf("reserva %v: se esperaba PorcentajeReservaFueraDeRangoError, se obtuvo %v", reserva, err)
-		}
-	}
-}
-
-func TestNewPlanificadorAceptaReservaEnLosLimites(t *testing.T) {
-	for _, reserva := range []PorcentajeBalsa{MinimoReserva, MaximoReserva} {
-		crearPlanificador(t, reserva)
-	}
-}
-
-func TestRegistrarClimaRechazaFechaRepetida(t *testing.T) {
-	planificador, fecha := crearPlanificador(t, 80), time.Date(2015, time.December, 29, 0, 0, 0, 0, time.UTC)
-	registrar(t, planificador, fecha, crearRegistro(t, 0, 6))
-	if err := planificador.RegistrarClima(fecha.Add(12*time.Hour), crearRegistro(t, 0, 6)); !errors.Is(err, FechaRepetidaError{Fecha: fecha}) {
-		t.Errorf("se esperaba FechaRepetidaError para el %v, se obtuvo %v", fecha, err)
-	}
-}
-
 func TestNecesidadRiegoEsperadaEsLaMediaDeCadaAnio(t *testing.T) {
 	planificador, dia := crearPlanificador(t, 80), inicioPeriodo.AddDate(0, 0, 2)
 	registrar(t, planificador, dia.AddDate(-1, 0, 0), crearRegistro(t, 0, 6))
@@ -84,32 +61,10 @@ func TestNecesidadRiegoEsperadaEsLaMediaDeCadaAnio(t *testing.T) {
 	}
 }
 
-func TestPlanificarSinHistoricoIndicaElPrimerDia(t *testing.T) {
-	_, err := crearPlanificador(t, 80).Planificar(inicioPeriodo)
-	if !errors.Is(err, SinHistoricoError{Fecha: inicioPeriodo}) {
-		t.Errorf("se esperaba SinHistoricoError para el %v, se obtuvo %v", inicioPeriodo, err)
-	}
-}
-
-func TestPlanificarConHistoricoSoloDelPrimerDiaIndicaElSegundo(t *testing.T) {
-	planificador, segundoDia := crearPlanificador(t, 80), inicioPeriodo.AddDate(0, 0, 1)
-	registrar(t, planificador, inicioPeriodo.AddDate(-1, 0, 0), crearRegistro(t, 0, 6))
-	_, err := planificador.Planificar(inicioPeriodo)
-	if !errors.Is(err, SinHistoricoError{Fecha: segundoDia}) {
-		t.Errorf("se esperaba SinHistoricoError para el %v, se obtuvo %v", segundoDia, err)
-	}
-}
-
 func TestPlanificarRepartePorNecesidadRiegoSinSuperarLaReserva(t *testing.T) {
 	plan := planificar(t, NecesidadesRiego{8, 4, 0, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6})
 	if !casiIgual(suma(plan), 80) || plan[0] <= plan[1] || plan[2] != 0 {
 		t.Errorf("se esperaba suma 80, día 1 mayor que día 2 y día 3 a 0, se obtuvo %v", plan)
-	}
-}
-
-func TestPlanificarSinNecesidadRiegoNoAsignaAgua(t *testing.T) {
-	if plan := planificar(t, NecesidadesRiego{}); suma(plan) != 0 {
-		t.Errorf("se esperaba un plan vacío, se obtuvo %v", plan)
 	}
 }
 

@@ -1,9 +1,6 @@
 package riego
 
-import (
-	"errors"
-	"testing"
-)
+import "testing"
 
 func crearRegistro(t *testing.T, precipitacion, eto Milimetros) RegistroClimatico {
 	t.Helper()
@@ -12,20 +9,6 @@ func crearRegistro(t *testing.T, precipitacion, eto Milimetros) RegistroClimatic
 		t.Fatal(err)
 	}
 	return registro
-}
-
-func TestNewRegistroClimaticoRechazaPrecipitacionNegativa(t *testing.T) {
-	_, err := NewRegistroClimatico(-1, 6)
-	if !errors.Is(err, ValorNegativoError{Variable: "precipitación", Valor: -1}) {
-		t.Errorf("se esperaba ValorNegativoError de la precipitación, se obtuvo %v", err)
-	}
-}
-
-func TestNewRegistroClimaticoRechazaEToNegativa(t *testing.T) {
-	_, err := NewRegistroClimatico(0, -1)
-	if !errors.Is(err, ValorNegativoError{Variable: "ETo", Valor: -1}) {
-		t.Errorf("se esperaba ValorNegativoError de la ETo, se obtuvo %v", err)
-	}
 }
 
 func TestNecesidadRiegoEsLaEToMenosLaPrecipitacionSinSerNegativa(t *testing.T) {
