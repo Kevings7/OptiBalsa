@@ -27,17 +27,16 @@ Sin biblioteca es la más rápida, no se solapa con ninguna,  por lo que gana.
 Opciones:
 
 - El paquete [`testing`](https://pkg.go.dev/testing), que viene con Go.
-- [Ginkgo](https://github.com/onsi/ginkgo), con bloques `Describe` e `It`.
-- [GoConvey](https://github.com/smartystreets/goconvey), con bloques `Convey` y comprobaciones con `So`.
-- [goblin](https://github.com/franela/goblin), con bloques `Describe` e `It` al estilo de Mocha.
-- [gocheck](https://github.com/go-check/check), con los tests como métodos de una suite.
-- [testcase](https://github.com/adamluzsi/testcase), con especificaciones (`NewSpec`).
-- La suite de [testify](https://github.com/stretchr/testify), con los tests como métodos de una suite.
-- [gosuite](https://github.com/pavlo/gosuite), con suites sobre los subtests de `testing`.
-- [biff](https://github.com/fulldump/biff), con caminos alternativos (`Alternative`).
-- [Testo](https://github.com/ozontech/testo), con suites y plugins.
-- [godog](https://github.com/cucumber/godog), con los tests escritos como escenarios en un fichero `.feature`.
-
+- [Ginkgo](https://github.com/onsi/ginkgo).
+- [GoConvey](https://github.com/smartystreets/goconvey).
+- [goblin](https://github.com/franela/goblin).
+- [gocheck](https://github.com/go-check/check).
+- [testcase](https://github.com/adamluzsi/testcase).
+- La suite de [testify](https://github.com/stretchr/testify).
+- [gosuite](https://github.com/pavlo/gosuite).
+- [biff](https://github.com/fulldump/biff).
+- [Testo](https://github.com/ozontech/testo).
+- [godog](https://github.com/cucumber/godog).
 
 Todos pasan el test y detectan el fallo cuando espero 41 en lugar de 40.
 
