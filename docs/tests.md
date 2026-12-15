@@ -13,7 +13,7 @@ Las opciones las he sacado de la sección de testing de [Awesome Go](https://git
 Opciones:
 
 - Ninguna biblioteca: comparar con un `if` y marcar el fallo con `t.Errorf` del paquete `testing`.
-- [testify](https://github.com/stretchr/testify), con `assert.InDelta`.
+- [testify](https://github.com/stretchr/testify), con `assert.InDelta`. 
 - [go-cmp](https://github.com/google/go-cmp), con `cmp.Diff` y `cmpopts.EquateApprox`.
 - [shoenig/test](https://github.com/shoenig/test), con `test.InDelta`.
 ![Tiempos de las bibliotecas de aserciones](img/aserciones.png)
@@ -28,7 +28,7 @@ Opciones:
 
 - El paquete [`testing`](https://pkg.go.dev/testing), que viene con Go.
 - [Ginkgo](https://github.com/onsi/ginkgo).
-- [GoConvey](https://github.com/smartystreets/goconvey).
+- [GoConvey](https://github.com/smartystreets/goconvey). 
 - [goblin](https://github.com/franela/goblin).
 - [gocheck](https://github.com/go-check/check).
 - [testcase](https://github.com/adamluzsi/testcase).
