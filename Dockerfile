@@ -1,5 +1,5 @@
-FROM golang:latest
-RUN useradd -m optibalsa && mkdir /cache && chmod 777 /cache
+FROM golang:alpine
+RUN apk add --no-cache make && adduser -D optibalsa && mkdir /cache && chmod 777 /cache
 USER optibalsa
 ENV GOCACHE=/cache
 WORKDIR /app/test
