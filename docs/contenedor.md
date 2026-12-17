@@ -16,7 +16,7 @@ Descarto las imágenes cuya etiqueta `latest` no se ha actualizado desde que sal
 
 La imagen tiene que pasar los tests con la orden con la que se van a probar:
 
-    docker run -u 1001 -t -v `pwd`:/app/test kevings7/optibalsa
+    docker run -u 1001 -t -v `pwd`:/app/test keving7s/optibalsa
 
 Esa orden lanza el contenedor con un usuario distinto al de la imagen y monta el proyecto en `/app/test` sin permiso de escritura, así que la imagen no puede necesitar escribir en ese directorio.
 
