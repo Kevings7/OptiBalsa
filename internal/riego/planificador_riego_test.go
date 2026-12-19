@@ -108,3 +108,13 @@ func TestPlanificarSinHistoricoDelPeriodoDevuelveElDiaQueFalta(t *testing.T) {
 		t.Errorf("se esperaba SinHistoricoError para el %v, se obtuvo %v", inicio, err)
 	}
 }
+
+func TestNewPlanificadorRechazaReservaFueraDeRango(t *testing.T) {
+	for _, reserva := range []PorcentajeBalsa{MinimoReserva - 1, MaximoReserva + 1} {
+		_, err := NewPlanificador(reserva, strings.NewReader(""))
+		var fueraDeRango PorcentajeReservaFueraDeRangoError
+		if !errors.As(err, &fueraDeRango) {
+			t.Errorf("reserva %.2f: se esperaba PorcentajeReservaFueraDeRangoError, se obtuvo %v", reserva, err)
+		}
+	}
+}
