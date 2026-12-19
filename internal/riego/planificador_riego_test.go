@@ -2,6 +2,9 @@ package riego
 
 import (
 	"math"
+	"os"
+	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -17,6 +20,20 @@ var inicioPeriodo = time.Date(2026, time.August, 1, 0, 0, 0, 0, time.UTC)
 func crearPlanificador(t *testing.T, historico string) *Planificador {
 	t.Helper()
 	planificador, err := NewPlanificador(reservaDePrueba, strings.NewReader(historico))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return planificador
+}
+
+func planificadorDeBaza(t *testing.T) *Planificador {
+	t.Helper()
+	historico, err := os.Open(filepath.Join("..", "..", "data", "baza.csv"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer historico.Close()
+	planificador, err := NewPlanificador(reservaDePrueba, historico)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -68,5 +85,16 @@ func TestRepartirConUnSoloDiaConNecesidadRiegoLeAsignaSoloLaMitad(t *testing.T) 
 	plan := repartir(NecesidadesRiego{0, 0, 5}, reservaDePrueba)
 	if !casiIgual(plan[2], tope) || !casiIgual(suma(plan), tope) {
 		t.Errorf("se esperaba %.2f solo el día 3, se obtuvo %v", tope, plan)
+	}
+}
+
+func TestPlanificarConElHistoricoDeBazaReparteLaReservaSinPasarDelTope(t *testing.T) {
+	plan, err := planificadorDeBaza(t).Planificar(inicioPeriodo)
+	if err != nil {
+		t.Fatal(err)
+	}
+	tope := reservaDePrueba * ProporcionMaximaDiaria
+	if !casiIgual(suma(plan), reservaDePrueba) || slices.Max(plan[:]) > tope {
+		t.Errorf("se esperaba repartir %.2f sin pasar de %.2f en un día, se obtuvo %v", reservaDePrueba, tope, plan)
 	}
 }
