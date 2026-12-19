@@ -68,12 +68,11 @@ func NewPlanificador(reserva PorcentajeBalsa, historico io.Reader) (*Planificado
 	return planificador, nil
 }
 
-func (p *Planificador) RegistrarClima(fecha time.Time, registro RegistroClimatico) error {
-	dia := soloDia(fecha)
-	if _, existe := p.historico[dia]; existe {
-		return FechaRepetidaError{Fecha: dia}
+func (p *Planificador) registrar(fecha time.Time, registro RegistroClimatico) error {
+	if _, existe := p.historico[fecha]; existe {
+		return FechaRepetidaError{Fecha: fecha}
 	}
-	p.historico[dia] = registro
+	p.historico[fecha] = registro
 	return nil
 }
 
