@@ -1,12 +1,8 @@
 # Herramientas de test
 
-Para cada test, uso el mismo criterio, **el tiempo medio de `go test -count=1`** medido con [hyperfine](https://github.com/sharkdp/hyperfine) (`--warmup 3 --runs 30`). Es lo que tarda `make test` cada vez que lo lanzo, e incluye compilar, enlazar y ejecutar el test. 
-
-Si las medias ± σ de dos opciones son prácticamente iguales (se solapan ), se cuenta como empate, cualquiera vale.
+Las opciones de los tres niveles las he sacado de la sección de testing de [Awesome Go](https://github.com/avelino/awesome-go#testing).
 
 El test que escribo con cada opción es el de un solo día con necesidad de riego: con una reserva del 80 % y necesidades de 0, 0 y 5 mm, el día 3 tiene que recibir 40. Cada opción va en un módulo aparte, fuera del repositorio, con una copia de `planificador_riego.go` y `registro_climatico.go`.
-
-Las opciones las he sacado de la sección de testing de [Awesome Go](https://github.com/avelino/awesome-go#testing).
 
 ## Biblioteca de aserciones
 
@@ -43,11 +39,15 @@ No uso ninguna biblioteca de aserciones: las cuatro hacen el test auto-testeable
 
 ## Framework de test
 
-Opciones:
+### Criterios
+
+Los mismos que en las aserciones y comprobados de la misma forma: de aceptación, que el test sea auto-testeable, y para elegir, lo que tarda `go test -count=1`.
+
+### Opciones
 
 - El paquete [`testing`](https://pkg.go.dev/testing), que viene con Go.
 - [Ginkgo](https://github.com/onsi/ginkgo).
-- [GoConvey](https://github.com/smartystreets/goconvey). 
+- [GoConvey](https://github.com/smartystreets/goconvey).
 - [goblin](https://github.com/franela/goblin).
 - [gocheck](https://github.com/go-check/check).
 - [testcase](https://github.com/adamluzsi/testcase).
@@ -57,15 +57,17 @@ Opciones:
 - [Testo](https://github.com/ozontech/testo).
 - [godog](https://github.com/cucumber/godog).
 
-Todos pasan el test y detectan el fallo cuando espero 41 en lugar de 40.
+### Pruebas
+
+En la misma captura de las aserciones están los once frameworks: con todos, el test falla y `go test` termina con código 1, así que todos cumplen el criterio de aceptación.
 
 ![Tiempos de los frameworks de test](img/framework.png)
 
-`testing` tarda 147,1 ms ± 3,2 ms. goblin (153,6 ms ± 2,7 ms) y biff (154,9 ms ± 4,7 ms) quedan muy cerca, y el resto, por detrás. Repito la medida con los tres primeros:
+`testing` tarda 147,1 ms ± 3,2 ms, goblin 153,6 ms ± 2,7 ms y biff 154,9 ms ± 4,7 ms. Los demás tardan más de 160 ms. `testing` (de 143,9 a 150,3 ms) no se solapa con goblin (de 150,9 a 156,3 ms), pero sí con biff (de 150,2 a 159,6 ms), así que `testing` y biff empatan.
 
-![Desempate entre testing, goblin y biff](img/frameworks-desempate.png)
+### Decisión
 
-`testing` (145,0 ms ± 2,5 ms) y goblin (148,6 ms ± 4,6 ms) empatan, y biff (152,3 ms ± 2,4 ms) queda detrás. Con el empate, uso `testing`, que ya viene con Go.
+Con el empate, cualquiera de los dos vale. Uso `testing`.
 
 ## Ejecutor de tests
 
