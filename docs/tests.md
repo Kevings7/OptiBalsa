@@ -50,23 +50,33 @@ Todos pasan el test y detectan el fallo cuando espero 41 en lugar de 40.
 
 ## Ejecutor de tests
 
-Opciones:
+### Criterios
+
+1. **Lanzar los tests sin escribir en el directorio de los fuentes, o poder configurar dónde escribe.** En el objetivo 5 los tests se lanzarán en un contenedor en el que ese directorio no tiene permiso de escritura. Lo compruebo quitándole a una copia de los fuentes el permiso de escritura (chmod -R a-w) y lanzando el test: cumple si termina con código de salida 0. Si una opción no lo cumple, la descarto.
+
+2. **Lo que tarda su orden**: la media de lo que tarda cada ejecutor en lanzar el test, medida con hyperfine (`-N --warmup 3 --runs 30`). Si las medias ± σ se solapan, es un empate.
+
+### Opciones
 
 - [`go test`](https://pkg.go.dev/cmd/go#hdr-Test_packages), que viene con Go.
-- La orden `ginkgo`, que trae [Ginkgo](https://github.com/onsi/ginkgo) para lanzar los tests desde la terminal.
-- [gotestsum](https://github.com/gotestyourself/gotestsum), que lanza `go test` y cambia el formato de la salida.
-- [richgo](https://github.com/kyoh86/richgo), que lanza `go test`, coloreando la salida haciéndola más agradable a la vista. 
+- La orden `ginkgo`, de [Ginkgo](https://github.com/onsi/ginkgo), que también lanza tests escritos con `testing`.
 
-Otra opción es GoConvey, que también trae una orden, pero arranca un servidor web que muestra los resultados en el navegador, en lugar de lanzar los tests.
+No incluyo los que lanzan `go test` por debajo, como gotestsum o richgo, porque `go test` ya está entre las opciones. GoConvey también trae una orden, pero arranca un servidor web que muestra los resultados en el navegador, en lugar de lanzar los tests.
 
-Aquí mido con los 13 tests de OptiBalsa.
+Mido con el mismo test que en los otros dos niveles, el de un solo día con necesidad de riego, escrito con `testing`.
 
-![Los dos ejecutores pasan los tests](img/pasatestGingkoyGo.png)
+### Pruebas
 
-![Tiempos de los ejecutores](img/testTiempo.png)
+Copio el módulo del test a `/tmp/solo-lectura`, le quito el permiso de escritura con `chmod -R a-w` y lanzo los dos:
 
-`go test` tarda 144,1 ms ± 2,7 ms, gotestsum 152,4 ms ± 2,6 ms, richgo 152,2 ms ± 5,8 ms y `ginkgo` 157,0 ms ± 4,6 ms. Como richgo se solapa con `go test`, se vuelve a repetir  la medida con los tres más rápidos y 150 ejecuciones:
+![go test y ginkgo sin permiso de escritura](img/ejecutores-solo-lectura.png)
 
-![Desempate entre los ejecutores](img/testRepeticion.png)
+`go test` pasa el test. `ginkgo` falla: compila el test y después intenta copiar el binario (`solo-lectura.test`) dentro del directorio. `--output-dir` solo cambia dónde deja los informes y `-o` solo existe en `ginkgo build`, de modo que con `ginkgo run` no hay forma de evitarlo.
 
-`go test` (148,4 ms ± 4,4 ms), richgo (153,1 ms ± 4,1 ms) y gotestsum (153,6 ms ± 2,5 ms) empatan. Uso `go test`, lanzado con `make test`. 
+![Tiempos de los ejecutores](img/ejecutores-tiempo.png)
+
+`go test` tarda 248,9 ms ± 2,6 ms y `ginkgo` 213,1 ms ± 45,8 ms. Se solapan, así que empatan.
+
+### Decisión
+
+`ginkgo` queda descartado por el primer criterio. Me quedo con `go test`, lanzado con `make test`.
