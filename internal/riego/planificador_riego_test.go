@@ -118,3 +118,14 @@ func TestNewPlanificadorRechazaReservaFueraDeRango(t *testing.T) {
 		}
 	}
 }
+
+func TestNewPlanificadorRechazaDosRegistrosDelMismoDia(t *testing.T) {
+	_, err := NewPlanificador(reservaDePrueba, strings.NewReader(`FECHA;Gr01Precip;Gr01ETo
+29/12/15;0.0;0.9
+29/12/15;0.2;1.2
+`))
+	var fechaRepetida FechaRepetidaError
+	if !errors.As(err, &fechaRepetida) {
+		t.Errorf("se esperaba FechaRepetidaError, se obtuvo %v", err)
+	}
+}
