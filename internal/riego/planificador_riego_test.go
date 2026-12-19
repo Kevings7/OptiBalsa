@@ -1,6 +1,7 @@
 package riego
 
 import (
+	"errors"
 	"math"
 	"os"
 	"path/filepath"
@@ -96,5 +97,14 @@ func TestPlanificarConElHistoricoDeBazaReparteLaReservaSinPasarDelTope(t *testin
 	tope := reservaDePrueba * ProporcionMaximaDiaria
 	if !casiIgual(suma(plan), reservaDePrueba) || slices.Max(plan[:]) > tope {
 		t.Errorf("se esperaba repartir %.2f sin pasar de %.2f en un día, se obtuvo %v", reservaDePrueba, tope, plan)
+	}
+}
+
+func TestPlanificarSinHistoricoDelPeriodoDevuelveElDiaQueFalta(t *testing.T) {
+	inicio := time.Date(2000, time.January, 1, 0, 0, 0, 0, time.UTC)
+	_, err := planificadorDeBaza(t).Planificar(inicio)
+	var sinHistorico SinHistoricoError
+	if !errors.As(err, &sinHistorico) || !sinHistorico.Fecha.Equal(inicio) {
+		t.Errorf("se esperaba SinHistoricoError para el %v, se obtuvo %v", inicio, err)
 	}
 }
