@@ -10,17 +10,36 @@ Las opciones las he sacado de la sección de testing de [Awesome Go](https://git
 
 ## Biblioteca de aserciones
 
-Opciones:
+### Criterios
 
-- Ninguna biblioteca: comparar con un `if` y marcar el fallo con `t.Errorf` del paquete `testing`.
-- [testify](https://github.com/stretchr/testify), con `assert.InDelta`. 
-- [go-cmp](https://github.com/google/go-cmp), con `cmp.Diff` y `cmpopts.EquateApprox`.
-- [shoenig/test](https://github.com/shoenig/test), con `test.InDelta`.
+De aceptación, si una opción no lo cumple la descarto:
+
+- **Que el test sea auto-testeable** (la S de F.I.R.S.T.): si el resultado no es el esperado, el test tiene que fallar por sí solo, sin que haga falta mirar la salida. Lo compruebo cambiando en una copia el 40 esperado por 41: cumple si `go test` marca el test como `FAIL` y termina con código de salida 1.
+
+Para elegir entre las que lo cumplen:
+
+- **Lo que tarda** (la F de F.I.R.S.T.): la media de `go test -count=1`, medida con [hyperfine](https://github.com/sharkdp/hyperfine) (`--warmup 3 --runs 30`). Es lo que lanzo con `make test` cada vez, e incluye compilar, enlazar y ejecutar el test. Si las medias ± σ de dos opciones se solapan, es un empate y cualquiera de las dos vale.
+
+### Opciones
+
+- Ninguna biblioteca, solo el paquete `testing`.
+- [testify](https://github.com/stretchr/testify).
+- [go-cmp](https://github.com/google/go-cmp).
+- [shoenig/test](https://github.com/shoenig/test).
+
+### Pruebas
+
+![El test falla con cada opción al esperar 41](img/auto-testeable.png)
+
+Con las cuatro, el test falla y `go test` termina con código 1, así que todas cumplen el criterio de aceptación.
+
 ![Tiempos de las bibliotecas de aserciones](img/aserciones.png)
 
-Sin biblioteca tarda 145,4 ms ± 1,6 ms, shoenig/test 156,2 ms ± 2,2 ms, go-cmp 172,0 ms ± 4,2 ms y testify 249,1 ms ± 3,4 ms. 
+Sin biblioteca tarda 145,4 ms ± 1,6 ms, shoenig/test 156,2 ms ± 2,2 ms, go-cmp 172,0 ms ± 4,2 ms y testify 249,1 ms ± 3,4 ms. Sin biblioteca no se solapa con ninguna.
 
-Sin biblioteca es la más rápida, no se solapa con ninguna,  por lo que gana.
+### Decisión
+
+No uso ninguna biblioteca de aserciones: las cuatro hacen el test auto-testeable y sin biblioteca es la más rápida.
 
 ## Framework de test
 
