@@ -39,6 +39,7 @@ func TestNecesidadRiegoEsperadaEsLaMediaDeCadaAnio(t *testing.T) {
 	planificador := crearPlanificador(t, `FECHA;Gr01Precip;Gr01ETo
 03/08/25;0.0;6.0
 03/08/24;30.0;6.0
+03/08/23;n/d;n/d
 03/08/20;0.0;100.0
 `)
 	dia := inicioPeriodo.AddDate(0, 0, 2)

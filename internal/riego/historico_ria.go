@@ -9,7 +9,10 @@ import (
 	"time"
 )
 
-const formatoFechaRIA = "02/01/06"
+const (
+	formatoFechaRIA = "02/01/06"
+	sinDatoRIA      = "n/d"
+)
 
 func (p *Planificador) cargarHistorico(historico io.Reader) error {
 	lector := csv.NewReader(historico)
@@ -26,6 +29,9 @@ func (p *Planificador) cargarHistorico(historico io.Reader) error {
 		}
 		if err != nil {
 			return err
+		}
+		if columnas.sinDato(fila) {
+			continue
 		}
 		fecha, registro, err := columnas.leer(fila)
 		if err != nil {
@@ -54,6 +60,10 @@ func columnasDe(cabecera []string) columnasRIA {
 		}
 	}
 	return columnas
+}
+
+func (c columnasRIA) sinDato(fila []string) bool {
+	return fila[c.precipitacion] == sinDatoRIA || fila[c.eto] == sinDatoRIA
 }
 
 func (c columnasRIA) leer(fila []string) (time.Time, RegistroClimatico, error) {
