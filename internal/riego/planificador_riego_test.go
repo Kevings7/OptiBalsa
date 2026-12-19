@@ -6,7 +6,10 @@ import (
 	"time"
 )
 
-const reservaDePrueba PorcentajeBalsa = 80
+const (
+	reservaDePrueba PorcentajeBalsa = 80
+	tolerancia                      = 1e-9
+)
 
 var inicioPeriodo = time.Date(2026, time.August, 1, 0, 0, 0, 0, time.UTC)
 
@@ -35,7 +38,7 @@ func suma(plan Plan) PorcentajeBalsa {
 }
 
 func casiIgual(a, b PorcentajeBalsa) bool {
-	return math.Abs(float64(a-b)) < 1e-9
+	return math.Abs(float64(a-b)) < tolerancia
 }
 
 func TestNecesidadRiegoEsperadaEsLaMediaDeCadaAnio(t *testing.T) {
