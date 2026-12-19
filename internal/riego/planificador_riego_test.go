@@ -2,6 +2,7 @@ package riego
 
 import (
 	"math"
+	"strings"
 	"testing"
 	"time"
 )
@@ -13,20 +14,13 @@ const (
 
 var inicioPeriodo = time.Date(2026, time.August, 1, 0, 0, 0, 0, time.UTC)
 
-func crearPlanificador(t *testing.T, reserva PorcentajeBalsa) *Planificador {
+func crearPlanificador(t *testing.T, historico string) *Planificador {
 	t.Helper()
-	planificador, err := NewPlanificador(reserva)
+	planificador, err := NewPlanificador(reservaDePrueba, strings.NewReader(historico))
 	if err != nil {
 		t.Fatal(err)
 	}
 	return planificador
-}
-
-func registrar(t *testing.T, planificador *Planificador, fecha time.Time, registro RegistroClimatico) {
-	t.Helper()
-	if err := planificador.RegistrarClima(fecha, registro); err != nil {
-		t.Fatal(err)
-	}
 }
 
 func suma(plan Plan) PorcentajeBalsa {
@@ -42,10 +36,12 @@ func casiIgual(a, b PorcentajeBalsa) bool {
 }
 
 func TestNecesidadRiegoEsperadaEsLaMediaDeCadaAnio(t *testing.T) {
-	planificador, dia := crearPlanificador(t, reservaDePrueba), inicioPeriodo.AddDate(0, 0, 2)
-	registrar(t, planificador, dia.AddDate(-1, 0, 0), crearRegistro(t, 0, 6))
-	registrar(t, planificador, dia.AddDate(-2, 0, 0), crearRegistro(t, 30, 6))
-	registrar(t, planificador, dia.AddDate(-AniosHistorico-1, 0, 0), crearRegistro(t, 0, 100))
+	planificador := crearPlanificador(t, `FECHA;Gr01Precip;Gr01ETo
+03/08/25;0.0;6.0
+03/08/24;30.0;6.0
+03/08/20;0.0;100.0
+`)
+	dia := inicioPeriodo.AddDate(0, 0, 2)
 	if necesidadRiego, err := planificador.necesidadRiegoEsperada(dia); err != nil || necesidadRiego != 3 {
 		t.Errorf("se esperaba una necesidad de riego de 3.00 sin error, se obtuvo %.2f y %v", necesidadRiego, err)
 	}

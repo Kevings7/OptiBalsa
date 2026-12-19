@@ -1,12 +1,41 @@
 package riego
 
 import (
+	"encoding/csv"
+	"errors"
+	"io"
 	"strconv"
 	"strings"
 	"time"
 )
 
 const formatoFechaRIA = "02/01/06"
+
+func (p *Planificador) cargarHistorico(historico io.Reader) error {
+	lector := csv.NewReader(historico)
+	lector.Comma = ';'
+	cabecera, err := lector.Read()
+	if err != nil {
+		return err
+	}
+	columnas := columnasDe(cabecera)
+	for {
+		fila, err := lector.Read()
+		if errors.Is(err, io.EOF) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		fecha, registro, err := columnas.leer(fila)
+		if err != nil {
+			return err
+		}
+		if err := p.RegistrarClima(fecha, registro); err != nil {
+			return err
+		}
+	}
+}
 
 type columnasRIA struct {
 	fecha, precipitacion, eto int

@@ -2,6 +2,7 @@ package riego
 
 import (
 	"fmt"
+	"io"
 	"slices"
 	"time"
 )
@@ -53,14 +54,18 @@ type Planificador struct {
 	historico map[time.Time]RegistroClimatico
 }
 
-func NewPlanificador(reserva PorcentajeBalsa) (*Planificador, error) {
+func NewPlanificador(reserva PorcentajeBalsa, historico io.Reader) (*Planificador, error) {
 	if reserva < MinimoReserva || reserva > MaximoReserva {
 		return nil, PorcentajeReservaFueraDeRangoError{Porcentaje: reserva}
 	}
-	return &Planificador{
+	planificador := &Planificador{
 		reserva:   reserva,
 		historico: make(map[time.Time]RegistroClimatico),
-	}, nil
+	}
+	if err := planificador.cargarHistorico(historico); err != nil {
+		return nil, err
+	}
+	return planificador, nil
 }
 
 func (p *Planificador) RegistrarClima(fecha time.Time, registro RegistroClimatico) error {
