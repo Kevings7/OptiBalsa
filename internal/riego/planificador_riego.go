@@ -100,7 +100,8 @@ func (p *Planificador) necesidadRiegoEsperada(dia time.Time) (Milimetros, error)
 	var suma Milimetros
 	var anios int
 	for atras := 1; atras <= AniosHistorico; atras++ {
-		if registro, existe := p.historico[dia.AddDate(-atras, 0, 0)]; existe {
+		anterior := dia.AddDate(-atras, 0, 0)
+		if registro, existe := p.historico[anterior]; existe && anterior.Day() == dia.Day() {
 			suma += registro.NecesidadRiego()
 			anios++
 		}
