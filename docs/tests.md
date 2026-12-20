@@ -41,11 +41,11 @@ Los mismos que en las aserciones, para elegir, lo que tarda `go test -count=1`.
 - testing Go 1.26.11 https://pkg.go.dev/testing
 - Ginkgo v2.37.0 https://github.com/onsi/ginkgo
 - GoConvey v1.8.1 https://github.com/smartystreets/goconvey
-- goblin https://github.com/franela/goblin
-- gocheck  https://github.com/go-check/check
+- goblin sin versión publicada (commit `0a4f594`, octubre de 2021) https://github.com/franela/goblin
+- gocheck sin versión publicada (commit `10cb982`, noviembre de 2020) https://github.com/go-check/check
 - testcase v0.195.2 https://github.com/adamluzsi/testcase
 - Suite de testify v1.12.1 https://github.com/stretchr/testify
-- gosuite  https://github.com/pavlo/gosuite
+- gosuite sin versión publicada (commit `d5a3671`, octubre de 2016) https://github.com/pavlo/gosuite
 - biff v1.3.0 https://github.com/fulldump/biff
 - Testo v1.9.0 https://github.com/ozontech/testo
 - godog v0.16.0 https://github.com/cucumber/godog
