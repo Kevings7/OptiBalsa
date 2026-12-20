@@ -10,7 +10,7 @@ Todo lo he probado con Go 1.26.11 y hyperfine 1.20.0, ejecutando el mismo test.
 
 Para la biblioteca se tendrá en cuenta: 
 
-Lo que tarda la media de `go test -count=1`, medida con [hyperfine](https://github.com/sharkdp/hyperfine) (`--warmup 3 --runs 30`). Es lo que lanzo con `make test` cada vez, e incluye compilar, enlazar y ejecutar el test. 
+Lo que tarda la media de `go test -count=1`, medida con [hyperfine](https://github.com/sharkdp/hyperfine) (`--warmup 3 --runs 30`). `make test` lanza `go test ./...`; al medir añado `-count=1` para que Go no reutilice el resultado guardado de la ejecución anterior y vuelva a ejecutar el test en cada medida. 
 
 Si las medias ± σ de dos opciones se solapan, es un empate y cualquiera de las dos vale.
 
