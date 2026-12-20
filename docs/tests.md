@@ -10,7 +10,9 @@ Todo lo he probado con Go 1.26.11 y hyperfine 1.20.0, ejecutando el mismo test.
 
 Para la biblioteca se tendrá en cuenta: 
 
-Lo que tarda la media de `go test -count=1`, medida con [hyperfine](https://github.com/sharkdp/hyperfine) (`--warmup 3 --runs 30`). Es lo que lanzo con `make test` cada vez, e incluye compilar, enlazar y ejecutar el test. Si las medias ± σ de dos opciones se solapan, es un empate y cualquiera de las dos vale.
+Lo que tarda la media de `go test -count=1`, medida con [hyperfine](https://github.com/sharkdp/hyperfine) (`--warmup 3 --runs 30`). Es lo que lanzo con `make test` cada vez, e incluye compilar, enlazar y ejecutar el test. 
+
+Si las medias ± σ de dos opciones se solapan, es un empate y cualquiera de las dos vale.
 
 ### Opciones
 
@@ -19,6 +21,8 @@ Lo que tarda la media de `go test -count=1`, medida con [hyperfine](https://gith
 - shoenig/test v1.13.2 https://github.com/shoenig/test
 
 ### Pruebas
+
+![El test falla con cada opción al esperar 41](img/aserciones.png)
 
 Sin biblioteca tarda 145,4 ms ± 1,6 ms, shoenig/test 156,2 ms ± 2,2 ms, go-cmp 172,0 ms ± 4,2 ms y testify 249,1 ms ± 3,4 ms. Sin biblioteca no se solapa con ninguna.
 
@@ -47,8 +51,6 @@ Los mismos que en las aserciones, para elegir, lo que tarda `go test -count=1`.
 - godog v0.16.0 https://github.com/cucumber/godog
 
 ### Pruebas
-
-En la misma captura de las aserciones están los once frameworks: con todos, el test falla y `go test` termina con código 1, así que todos cumplen el criterio de aceptación.
 
 ![Tiempos de los frameworks de test](img/framework.png)
 
