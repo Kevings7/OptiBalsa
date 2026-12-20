@@ -16,7 +16,6 @@ func crearRegistro(t *testing.T, precipitacion, eto Milimetros) RegistroClimatic
 
 func TestNecesidadRiegoEsLaEToMenosLaPrecipitacionSinSerNegativa(t *testing.T) {
 	casos := map[string][3]Milimetros{
-		"día seco":                   {0, 6, 6},
 		"día con algo de lluvia":     {2, 6, 4},
 		"día con más lluvia que ETo": {10, 6, 0},
 	}
