@@ -1,6 +1,6 @@
 # Herramientas de test
 
-Las opciones de los tres niveles han sido sacadas por su reciente popularidad, como es el caso de Shoenig/test [Shoenig](https://github.com/shoenig/test) y por la fuente de [Awesome Go](https://github.com/avelino/awesome-go#testing).
+Las opciones de los tres niveles han sido sacadas del conocimiento propio, como es el caso de Shoenig/test [Shoenig](https://github.com/shoenig/test) o por la fuente de [Awesome Go](https://github.com/avelino/awesome-go#testing).
 
 Todo lo he probado con Go 1.26.11 y hyperfine 1.20.0, ejecutando el mismo test. 
 
