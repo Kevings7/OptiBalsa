@@ -1,6 +1,6 @@
 # Herramientas de test
 
-Las opciones de los tres niveles las he sacado de la sección de testing de [Awesome Go](https://github.com/avelino/awesome-go#testing).
+Las opciones de los tres niveles han sido sacadas por su reciente popularidad, como es el caso de Shoenig/test [Shoenig](https://github.com/shoenig/test) y por la fuente de [Awesome Go](https://github.com/avelino/awesome-go#testing).
 
 Todo lo he probado con Go 1.26.11 y hyperfine 1.20.0, ejecutando el mismo test. 
 
@@ -18,11 +18,11 @@ Si las medias ± σ de dos opciones se solapan, es un empate y cualquiera de las
 
 - Ninguna biblioteca (solo `testing`) Go 1.26.11 https://pkg.go.dev/testing
 - testify v1.12.1 https://github.com/stretchr/testify
-- shoenig/test v1.13.2 https://github.com/shoenig/test
+- shoenig/test v1.13.2 https://github.com/shoenig/test 
 
 ### Pruebas
 
-![El test falla con cada opción al esperar 41](img/aserciones.png)
+![Tiempos biblioteca de aserciones](img/aserciones.png)
 
 Sin biblioteca tarda 145,4 ms ± 1,6 ms, shoenig/test 156,2 ms ± 2,2 ms, go-cmp 172,0 ms ± 4,2 ms y testify 249,1 ms ± 3,4 ms. Sin biblioteca no se solapa con ninguna.
 
