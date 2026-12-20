@@ -53,16 +53,25 @@ func casiIgual(a, b PorcentajeBalsa) bool {
 	return math.Abs(float64(a-b)) < tolerancia
 }
 
-func TestNecesidadRiegoEsperadaEsLaMediaDeCadaAnio(t *testing.T) {
+func TestNecesidadRiegoEsperadaEsLaMediaDeLosCincoAniosAnteriores(t *testing.T) {
 	planificador := crearPlanificador(t, `FECHA;Gr01Precip;Gr01ETo
+03/08/26;0.0;50.0
 03/08/25;0.0;6.0
 03/08/24;30.0;6.0
 03/08/23;n/d;n/d
+03/08/21;0.0;9.0
 03/08/20;0.0;100.0
+29/02/24;0.0;4.0
+01/03/27;0.0;10.0
 `)
-	dia := inicioPeriodo.AddDate(0, 0, 2)
-	if necesidadRiego, err := planificador.necesidadRiegoEsperada(dia); err != nil || necesidadRiego != 3 {
-		t.Errorf("se esperaba una necesidad de riego de 3.00 sin error, se obtuvo %.2f y %v", necesidadRiego, err)
+	esperadas := map[time.Time]Milimetros{
+		inicioPeriodo.AddDate(0, 0, 2):                           5,
+		time.Date(2028, time.February, 29, 0, 0, 0, 0, time.UTC): 4,
+	}
+	for dia, esperada := range esperadas {
+		if necesidadRiego, err := planificador.necesidadRiegoEsperada(dia); err != nil || necesidadRiego != esperada {
+			t.Errorf("%s: se esperaba una necesidad de riego de %.2f sin error, se obtuvo %.2f y %v", dia.Format(formatoFecha), esperada, necesidadRiego, err)
+		}
 	}
 }
 
