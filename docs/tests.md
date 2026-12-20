@@ -64,7 +64,7 @@ Con el empate, cualquiera de los dos vale. Uso `testing`.
 
 ### Opciones
 
-Se han tomado en cuenta las únicas opciones de [Awesome Go](https://github.com/avelino/awesome-go#testing) que son compatibles con Go 1.26, por ende quedan fuera opciones como TinyGo, GopherJS (su traducción a JS no tenía interés igualmente) o Yaegi (su única versión compatible no trae Yaegi test). Tampoco se han tenido en cuenta las que usan go test por debajo, como gingko, GoConvey o RichGo. 
+He buscado en Awesome Go las órdenes que lanzan tests: ginkgo y GoConvey en la sección de testing, y richgo y gotestdox en Go Tools. Todas usan go test por debajo y solo cambian cómo se muestran los resultados, así que no son una alternativa a go test.
 
  Por ende, nos quedamos con: 
 
