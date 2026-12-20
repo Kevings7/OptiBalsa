@@ -62,10 +62,6 @@ Con el empate, cualquiera de los dos vale. Uso `testing`.
 
 ## Ejecutor de tests
 
-### Criterios
-
-Se tendrá en cuenta lo que tarda, la media de lo que tarda cada ejecutor en lanzar el test, medida con hyperfine (`-N --warmup 3 --runs 30`). Si las medias ± σ se solapan, es un empate. 
-
 ### Opciones
 
 Se han tomado en cuenta las únicas opciones de [Awesome Go](https://github.com/avelino/awesome-go#testing) que son compatibles con Go 1.26, por ende quedan fuera opciones como TinyGo, GopherJS (su traducción a JS no tenía interés igualmente) o Yaegi (su única versión compatible no trae Yaegi test). Tampoco se han tenido en cuenta las que usan go test por debajo, como gingko, GoConvey o RichGo. 
