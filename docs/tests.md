@@ -20,7 +20,7 @@ Lo que tarda la media de `go test -count=1`, medida con [hyperfine](https://gith
 
 ### Pruebas
 
-Sin biblioteca tarda 145,4 ms, shoenig/test 156,2 ms, go-cmp 172,0 ms y testify 249,1 ms. Sin biblioteca no se solapa con ninguna.
+Sin biblioteca tarda 145,4 ms ± 1,6 ms, shoenig/test 156,2 ms ± 2,2 ms, go-cmp 172,0 ms ± 4,2 ms y testify 249,1 ms ± 3,4 ms. Sin biblioteca no se solapa con ninguna.
 
 ### Decisión
 
@@ -52,7 +52,7 @@ En la misma captura de las aserciones están los once frameworks: con todos, el 
 
 ![Tiempos de los frameworks de test](img/framework.png)
 
-`testing` tarda 147,1 ms , goblin 153,6 ms  y biff 154,9 ms. Los demás tardan más de 160 ms. `testing` (de 143,9 a 150,3 ms) no se solapa con goblin (de 150,9 a 156,3 ms), pero sí con biff (de 150,2 a 159,6 ms), así que `testing` y biff empatan.
+`testing` tarda 147,1 ms ± 3,2 ms, goblin 153,6 ms ± 2,7 ms y biff 154,9 ms ± 4,7 ms. Los demás tardan más de 160 ms. `testing` (de 143,9 a 150,3 ms) no se solapa con goblin (de 150,9 a 156,3 ms), pero sí con biff (de 150,2 a 159,6 ms), así que `testing` y biff empatan.
 
 ### Decisión
 
@@ -62,7 +62,7 @@ Con el empate, cualquiera de los dos vale. Uso `testing`.
 
 ### Criterios
 
-Se tendrá en cuenta lo que tarda, la media de lo que tarda cada ejecutor en lanzar el test, medida con hyperfine (`-N --warmup 3 --runs 30`). Si las medias se solapan, es un empate.
+Se tendrá en cuenta lo que tarda, la media de lo que tarda cada ejecutor en lanzar el test, medida con hyperfine (`-N --warmup 3 --runs 30`). Si las medias ± σ se solapan, es un empate.
 
 ### Opciones
 
@@ -73,7 +73,7 @@ Se tendrá en cuenta lo que tarda, la media de lo que tarda cada ejecutor en lan
 
 ![Tiempos de los ejecutores](img/ejecutores-tiempo.png)
 
-`go test` tarda 248,9 ms Y  `ginkgo` 213,1 ms.  Se solapan, así que empatan.
+`go test` tarda 248,9 ms ± 2,6 ms y `ginkgo` 213,1 ms ± 45,8 ms. Se solapan, así que empatan.
 
 ### Decisión
 
