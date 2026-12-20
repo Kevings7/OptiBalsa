@@ -24,7 +24,7 @@ Si las medias ± σ de dos opciones se solapan, es un empate y cualquiera de las
 
 ![Tiempos biblioteca de aserciones](img/aserciones.png)
 
-Sin biblioteca tarda 145,4 ms ± 1,6 ms, shoenig/test 156,2 ms ± 2,2 ms, go-cmp 172ms ± 4,2 ms y testify 249,1 ms ± 3,4 ms. Sin biblioteca no se solapa con ninguna.  
+Sin biblioteca tarda 145,8 ms ± 2,6 ms, shoenig/test 156,0 ms ± 3,1 ms y testify 249,5 ms ± 4,0 ms. Sin biblioteca no se solapa con ninguna.  
 
 ### Decisión
 
