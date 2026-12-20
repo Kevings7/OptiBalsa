@@ -64,19 +64,16 @@ Con el empate, cualquiera de los dos vale. Uso `testing`.
 
 ### Criterios
 
-Se tendrá en cuenta lo que tarda, la media de lo que tarda cada ejecutor en lanzar el test, medida con hyperfine (`-N --warmup 3 --runs 30`). Si las medias ± σ se solapan, es un empate.
+Se tendrá en cuenta lo que tarda, la media de lo que tarda cada ejecutor en lanzar el test, medida con hyperfine (`-N --warmup 3 --runs 30`). Si las medias ± σ se solapan, es un empate. 
 
 ### Opciones
 
+Se han tomado en cuenta las únicas opciones de [Awesome Go](https://github.com/avelino/awesome-go#testing) que son compatibles con Go 1.26, por ende quedan fuera opciones como TinyGo, GopherJS (su traducción a JS no tenía interés igualmente) o Yaegi (su única versión compatible no trae Yaegi test). Tampoco se han tenido en cuenta las que usan go test por debajo, como gingko, GoConvey o RichGo. 
+
+ Por ende, nos quedamos con: 
+
 - `go test` Go 1.26.11 https://pkg.go.dev/cmd/go#hdr-Test_packages
-- `ginkgo` 2.37.0 https://github.com/onsi/ginkgo
-
-### Pruebas
-
-![Tiempos de los ejecutores](img/ejecutores-tiempo.png)
-
-`go test` tarda 248,9 ms ± 2,6 ms y `ginkgo` 213,1 ms ± 45,8 ms. Se solapan, así que empatan.
 
 ### Decisión
 
- Me quedo con go test, lanzado con make test, al final ginkgo usa go test por debajo. 
+Al ser la única opción, me quedo con go test. 
