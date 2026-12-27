@@ -79,6 +79,5 @@ func (c columnasRIA) leer(fila []string) (time.Time, RegistroClimatico, error) {
 	if err != nil {
 		return time.Time{}, RegistroClimatico{}, err
 	}
-	registro, err := NewRegistroClimatico(Milimetros(precipitacion), Milimetros(eto))
-	return fecha, registro, err
+	return fecha, NewRegistroClimatico(Milimetros(precipitacion), Milimetros(eto)), nil
 }
