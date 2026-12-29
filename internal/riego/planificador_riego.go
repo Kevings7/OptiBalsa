@@ -77,11 +77,30 @@ func (p *Planificador) registrar(fecha time.Time, registro RegistroClimatico) er
 }
 
 func (p *Planificador) Planificar(inicio time.Time) (Plan, error) {
-	necesidadesRiego, err := p.necesidadesRiegoDelPeriodo(soloDia(inicio))
+	primerDia := soloDia(inicio)
+	necesidadesRiego, err := p.necesidadesRiegoDelPeriodo(primerDia)
 	if err != nil {
 		return Plan{}, err
 	}
-	return repartir(necesidadesRiego, p.reserva), nil
+	return repartir(necesidadesRiego.descontar(p.lluviaSobrante(primerDia)), p.reserva), nil
+}
+
+func (p *Planificador) lluviaSobrante(primerDia time.Time) Milimetros {
+	var sobrante Milimetros
+	for atras := DiasEntreRecargas; atras >= 1; atras-- {
+		registro := p.historico[primerDia.AddDate(0, 0, -atras)]
+		sobrante = max(sobrante+registro.precipitacion-registro.eto, MinimoMilimetros)
+	}
+	return sobrante
+}
+
+func (n NecesidadesRiego) descontar(lluvia Milimetros) NecesidadesRiego {
+	for i, necesidadRiego := range n {
+		aprovechada := min(necesidadRiego, lluvia)
+		n[i] -= aprovechada
+		lluvia -= aprovechada
+	}
+	return n
 }
 
 func (p *Planificador) necesidadesRiegoDelPeriodo(inicio time.Time) (NecesidadesRiego, error) {
