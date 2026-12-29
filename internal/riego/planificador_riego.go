@@ -84,12 +84,17 @@ func (p *Planificador) Planificar(inicio time.Time) (Plan, error) {
 	return repartir(necesidadesRiego, p.reserva), nil
 }
 
-func (p *Planificador) necesidadesRiegoDelPeriodo(inicio time.Time) (NecesidadesRiego, error) {
-	var lluviaSobrante Milimetros
+func (p *Planificador) lluviaSobrante(inicio time.Time) Milimetros {
+	var sobrante Milimetros
 	for atras := DiasEntreRecargas; atras >= 1; atras-- {
 		registro := p.historico[inicio.AddDate(0, 0, -atras)]
-		lluviaSobrante = max(lluviaSobrante+registro.precipitacion-registro.eto, MinimoMilimetros)
+		sobrante = max(sobrante+registro.precipitacion-registro.eto, MinimoMilimetros)
 	}
+	return sobrante
+}
+
+func (p *Planificador) necesidadesRiegoDelPeriodo(inicio time.Time) (NecesidadesRiego, error) {
+	lluviaSobrante := p.lluviaSobrante(inicio)
 	var necesidadesRiego NecesidadesRiego
 	for i := range necesidadesRiego {
 		necesidadRiego, err := p.necesidadRiegoEsperada(inicio.AddDate(0, 0, i))
