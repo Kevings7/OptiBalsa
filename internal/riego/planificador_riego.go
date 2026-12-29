@@ -14,19 +14,19 @@ const (
 	formatoFecha           = "02/01/2006"
 )
 
-type PorcentajeBalsa float64
+type PorcentajeReserva float64
 
 const (
-	MinimoReserva PorcentajeBalsa = 0
-	MaximoReserva PorcentajeBalsa = 100
+	MinimoReserva PorcentajeReserva = 0
+	MaximoReserva PorcentajeReserva = 100
 )
 
-type Plan [DiasEntreRecargas]PorcentajeBalsa
+type Plan [DiasEntreRecargas]PorcentajeReserva
 
 type NecesidadesRiego [DiasEntreRecargas]Milimetros
 
 type PorcentajeReservaFueraDeRangoError struct {
-	Porcentaje PorcentajeBalsa
+	Porcentaje PorcentajeReserva
 }
 
 func (e PorcentajeReservaFueraDeRangoError) Error() string {
@@ -50,11 +50,11 @@ func (e SinHistoricoError) Error() string {
 }
 
 type Planificador struct {
-	reserva   PorcentajeBalsa
+	reserva   PorcentajeReserva
 	historico map[time.Time]RegistroClimatico
 }
 
-func NewPlanificador(reserva PorcentajeBalsa, historico io.Reader) (*Planificador, error) {
+func NewPlanificador(reserva PorcentajeReserva, historico io.Reader) (*Planificador, error) {
 	if reserva < MinimoReserva || reserva > MaximoReserva {
 		return nil, PorcentajeReservaFueraDeRangoError{Porcentaje: reserva}
 	}
@@ -110,7 +110,7 @@ func (p *Planificador) necesidadesRiegoDelPeriodo(inicio time.Time) (Necesidades
 func (p *Planificador) necesidadRiegoEsperada(dia time.Time) (Milimetros, error) {
 	var suma Milimetros
 	var anios int
-	for atras := 1; atras <= AniosHistorico; atras++ { 
+	for atras := 1; atras <= AniosHistorico; atras++ {
 		anterior := dia.AddDate(-atras, 0, 0)
 		if registro, existe := p.historico[anterior]; existe && anterior.Day() == dia.Day() {
 			suma += registro.NecesidadRiego()
@@ -123,10 +123,10 @@ func (p *Planificador) necesidadRiegoEsperada(dia time.Time) (Milimetros, error)
 	return suma / Milimetros(anios), nil
 }
 
-func repartir(necesidadesRiego NecesidadesRiego, reserva PorcentajeBalsa) Plan {
+func repartir(necesidadesRiego NecesidadesRiego, reserva PorcentajeReserva) Plan {
 	tope := reserva * ProporcionMaximaDiaria
 	plan := proporcional(necesidadesRiego, reserva)
-	excedido := slices.IndexFunc(plan[:], func(porcentaje PorcentajeBalsa) bool {
+	excedido := slices.IndexFunc(plan[:], func(porcentaje PorcentajeReserva) bool {
 		return porcentaje > tope
 	})
 	if excedido < 0 {
@@ -138,7 +138,7 @@ func repartir(necesidadesRiego NecesidadesRiego, reserva PorcentajeBalsa) Plan {
 	return plan
 }
 
-func proporcional(necesidadesRiego NecesidadesRiego, cantidad PorcentajeBalsa) Plan {
+func proporcional(necesidadesRiego NecesidadesRiego, cantidad PorcentajeReserva) Plan {
 	var plan Plan
 	var total Milimetros
 	for _, necesidadRiego := range necesidadesRiego {
@@ -148,7 +148,7 @@ func proporcional(necesidadesRiego NecesidadesRiego, cantidad PorcentajeBalsa) P
 		return plan
 	}
 	for i, necesidadRiego := range necesidadesRiego {
-		plan[i] = cantidad * PorcentajeBalsa(necesidadRiego/total)
+		plan[i] = cantidad * PorcentajeReserva(necesidadRiego/total)
 	}
 	return plan
 }

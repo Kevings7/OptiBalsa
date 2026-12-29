@@ -12,8 +12,8 @@ import (
 )
 
 const (
-	reservaDePrueba PorcentajeBalsa = 80
-	tolerancia                      = 1e-9
+	reservaDePrueba PorcentajeReserva = 80
+	tolerancia                        = 1e-9
 )
 
 var inicioPeriodo = time.Date(2026, time.August, 1, 0, 0, 0, 0, time.UTC)
@@ -77,7 +77,7 @@ func TestPlanificarConElHistoricoDeBazaReparteLaReservaSinPasarDelTope(t *testin
 		t.Fatal(err)
 	}
 	tope := reservaDePrueba * ProporcionMaximaDiaria
-	var gastado PorcentajeBalsa
+	var gastado PorcentajeReserva
 	for _, porcentaje := range plan {
 		gastado += porcentaje
 	}
