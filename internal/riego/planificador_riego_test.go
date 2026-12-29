@@ -59,8 +59,8 @@ func TestRepartirDaElDobleAlDiaConElDobleDeNecesidadRiego(t *testing.T) {
 	}
 }
 
-func TestRepartirNingunDiaSuperaLaMitadDeLaReserva(t *testing.T) {
-	esperado := Plan{40, 10, 10}
+func TestRepartirNuncaGastaMasDeLaReserva(t *testing.T) {
+	esperado := Plan{60, 10, 10}
 	if plan := repartir(NecesidadesRiego{30, 5, 5}, 20, reservaDePrueba); plan != esperado {
 		t.Errorf("se esperaba %v, se obtuvo %v", esperado, plan)
 	}

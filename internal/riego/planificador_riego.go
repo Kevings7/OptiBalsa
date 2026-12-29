@@ -7,10 +7,9 @@ import (
 )
 
 const (
-	DiasEntreRecargas      = 14
-	AniosHistorico         = 5
-	ProporcionMaximaDiaria = 0.5
-	formatoFecha           = "02/01/2006"
+	DiasEntreRecargas = 14
+	AniosHistorico    = 5
+	formatoFecha      = "02/01/2006"
 )
 
 type PorcentajeReserva float64
@@ -144,8 +143,7 @@ func repartir(necesidadesRiego NecesidadesRiego, mayorNecesidad Milimetros, rese
 		return plan
 	}
 	for i, necesidadRiego := range necesidadesRiego {
-		parte := PorcentajeReserva(necesidadRiego / max(total, mayorNecesidad))
-		plan[i] = reserva * min(parte, ProporcionMaximaDiaria)
+		plan[i] = reserva * PorcentajeReserva(necesidadRiego/max(total, mayorNecesidad))
 	}
 	return plan
 }
