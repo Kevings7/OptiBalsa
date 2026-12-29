@@ -77,40 +77,27 @@ func (p *Planificador) registrar(fecha time.Time, registro RegistroClimatico) er
 }
 
 func (p *Planificador) Planificar(inicio time.Time) (Plan, error) {
-	primerDia := soloDia(inicio)
-	necesidadesRiego, err := p.necesidadesRiegoDelPeriodo(primerDia)
+	necesidadesRiego, err := p.necesidadesRiegoDelPeriodo(soloDia(inicio))
 	if err != nil {
 		return Plan{}, err
 	}
-	return repartir(necesidadesRiego.descontar(p.lluviaSobrante(primerDia)), p.reserva), nil
-}
-
-func (p *Planificador) lluviaSobrante(primerDia time.Time) Milimetros {
-	var sobrante Milimetros
-	for atras := DiasEntreRecargas; atras >= 1; atras-- {
-		registro := p.historico[primerDia.AddDate(0, 0, -atras)]
-		sobrante = max(sobrante+registro.precipitacion-registro.eto, MinimoMilimetros)
-	}
-	return sobrante
-}
-
-func (n NecesidadesRiego) descontar(lluvia Milimetros) NecesidadesRiego {
-	for i, necesidadRiego := range n {
-		aprovechada := min(necesidadRiego, lluvia)
-		n[i] -= aprovechada
-		lluvia -= aprovechada
-	}
-	return n
+	return repartir(necesidadesRiego, p.reserva), nil
 }
 
 func (p *Planificador) necesidadesRiegoDelPeriodo(inicio time.Time) (NecesidadesRiego, error) {
+	var lluviaSobrante Milimetros
+	for atras := DiasEntreRecargas; atras >= 1; atras-- {
+		registro := p.historico[inicio.AddDate(0, 0, -atras)]
+		lluviaSobrante = max(lluviaSobrante+registro.precipitacion-registro.eto, MinimoMilimetros)
+	}
 	var necesidadesRiego NecesidadesRiego
 	for i := range necesidadesRiego {
 		necesidadRiego, err := p.necesidadRiegoEsperada(inicio.AddDate(0, 0, i))
 		if err != nil {
 			return NecesidadesRiego{}, err
 		}
-		necesidadesRiego[i] = necesidadRiego
+		necesidadesRiego[i] = max(necesidadRiego-lluviaSobrante, MinimoMilimetros)
+		lluviaSobrante = max(lluviaSobrante-necesidadRiego, MinimoMilimetros)
 	}
 	return necesidadesRiego, nil
 }
