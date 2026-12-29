@@ -2,19 +2,14 @@ package riego
 
 import (
 	"errors"
-	"math"
 	"os"
 	"path/filepath"
-	"slices"
 	"strings"
 	"testing"
 	"time"
 )
 
-const (
-	reservaDePrueba PorcentajeReserva = 80
-	tolerancia                        = 1e-9
-)
+const reservaDePrueba PorcentajeReserva = 80
 
 var inicioPeriodo = time.Date(2026, time.August, 1, 0, 0, 0, 0, time.UTC)
 
@@ -58,31 +53,33 @@ func TestNecesidadRiegoEsperadaEsLaMediaDeLosCincoAniosAnteriores(t *testing.T) 
 }
 
 func TestRepartirDaElDobleAlDiaConElDobleDeNecesidadRiego(t *testing.T) {
-	plan := repartir(NecesidadesRiego{2, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}, reservaDePrueba)
+	plan := repartir(NecesidadesRiego{2, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}, 28, reservaDePrueba)
 	if plan[1] == 0 || plan[0] != 2*plan[1] || plan[2] != 0 {
 		t.Errorf("se esperaba el doble el día 1 que el día 2 y 0 el día 3, se obtuvo %v", plan)
 	}
 }
 
 func TestRepartirNingunDiaSuperaLaMitadDeLaReserva(t *testing.T) {
-	esperado := Plan{40, 20, 20}
-	if plan := repartir(NecesidadesRiego{20, 1, 1}, reservaDePrueba); plan != esperado {
+	esperado := Plan{40, 10, 10}
+	if plan := repartir(NecesidadesRiego{30, 5, 5}, 20, reservaDePrueba); plan != esperado {
 		t.Errorf("se esperaba %v, se obtuvo %v", esperado, plan)
 	}
 }
 
-func TestPlanificarConElHistoricoDeBazaReparteLaReservaSinPasarDelTope(t *testing.T) {
-	plan, err := planificadorDeBaza(t).Planificar(inicioPeriodo)
-	if err != nil {
-		t.Fatal(err)
+func TestPlanificarGastaMenosReservaCuandoElPeriodoNecesitaMenosAgua(t *testing.T) {
+	planificador := planificadorDeBaza(t)
+	gastado := map[time.Month]PorcentajeReserva{}
+	for _, mes := range []time.Month{time.January, time.April, time.July} {
+		plan, err := planificador.Planificar(time.Date(2026, mes, 1, 0, 0, 0, 0, time.UTC))
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, porcentaje := range plan {
+			gastado[mes] += porcentaje
+		}
 	}
-	tope := reservaDePrueba * ProporcionMaximaDiaria
-	var gastado PorcentajeReserva
-	for _, porcentaje := range plan {
-		gastado += porcentaje
-	}
-	if math.Abs(float64(gastado-reservaDePrueba)) > tolerancia || slices.Max(plan[:]) > tope {
-		t.Errorf("se esperaba repartir %.2f sin pasar de %.2f en un día, se obtuvo %v", reservaDePrueba, tope, plan)
+	if gastado[time.January] >= gastado[time.April] || gastado[time.April] >= gastado[time.July] || gastado[time.July] > reservaDePrueba {
+		t.Errorf("se esperaba gastar menos en enero que en abril, menos en abril que en julio y nunca más de %v, se obtuvo %v", reservaDePrueba, gastado)
 	}
 }
 

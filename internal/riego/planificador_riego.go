@@ -3,7 +3,6 @@ package riego
 import (
 	"fmt"
 	"io"
-	"slices"
 	"time"
 )
 
@@ -81,7 +80,7 @@ func (p *Planificador) Planificar(inicio time.Time) (Plan, error) {
 	if err != nil {
 		return Plan{}, err
 	}
-	return repartir(necesidadesRiego, p.reserva), nil
+	return repartir(necesidadesRiego, p.mayorNecesidadDeUnPeriodo(), p.reserva), nil
 }
 
 func (p *Planificador) lluviaSobrante(inicio time.Time) Milimetros {
@@ -123,22 +122,19 @@ func (p *Planificador) necesidadRiegoEsperada(dia time.Time) (Milimetros, error)
 	return suma / Milimetros(anios), nil
 }
 
-func repartir(necesidadesRiego NecesidadesRiego, reserva PorcentajeReserva) Plan {
-	tope := reserva * ProporcionMaximaDiaria
-	plan := proporcional(necesidadesRiego, reserva)
-	excedido := slices.IndexFunc(plan[:], func(porcentaje PorcentajeReserva) bool {
-		return porcentaje > tope
-	})
-	if excedido < 0 {
-		return plan
+func (p *Planificador) mayorNecesidadDeUnPeriodo() Milimetros {
+	var mayor Milimetros
+	for inicio := range p.historico {
+		var total Milimetros
+		for i := range DiasEntreRecargas {
+			total += p.historico[inicio.AddDate(0, 0, i)].NecesidadRiego()
+		}
+		mayor = max(mayor, total)
 	}
-	necesidadesRiego[excedido] = 0
-	plan = proporcional(necesidadesRiego, reserva-tope)
-	plan[excedido] = tope
-	return plan
+	return mayor
 }
 
-func proporcional(necesidadesRiego NecesidadesRiego, cantidad PorcentajeReserva) Plan {
+func repartir(necesidadesRiego NecesidadesRiego, mayorNecesidad Milimetros, reserva PorcentajeReserva) Plan {
 	var plan Plan
 	var total Milimetros
 	for _, necesidadRiego := range necesidadesRiego {
@@ -148,7 +144,8 @@ func proporcional(necesidadesRiego NecesidadesRiego, cantidad PorcentajeReserva)
 		return plan
 	}
 	for i, necesidadRiego := range necesidadesRiego {
-		plan[i] = cantidad * PorcentajeReserva(necesidadRiego/total)
+		parte := PorcentajeReserva(necesidadRiego / max(total, mayorNecesidad))
+		plan[i] = reserva * min(parte, ProporcionMaximaDiaria)
 	}
 	return plan
 }
