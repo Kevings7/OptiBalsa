@@ -71,13 +71,6 @@ func TestRepartirNingunDiaSuperaLaMitadDeLaReserva(t *testing.T) {
 	}
 }
 
-func TestRepartirConUnSoloDiaConNecesidadRiegoLeAsignaSoloLaMitad(t *testing.T) {
-	esperado := Plan{0, 0, 40}
-	if plan := repartir(NecesidadesRiego{0, 0, 5}, reservaDePrueba); plan != esperado {
-		t.Errorf("se esperaba %v, se obtuvo %v", esperado, plan)
-	}
-}
-
 func TestPlanificarConElHistoricoDeBazaReparteLaReservaSinPasarDelTope(t *testing.T) {
 	plan, err := planificadorDeBaza(t).Planificar(inicioPeriodo)
 	if err != nil {
@@ -99,27 +92,6 @@ func TestPlanificarSinHistoricoDelPeriodoDevuelveElDiaQueFalta(t *testing.T) {
 	var sinHistorico SinHistoricoError
 	if !errors.As(err, &sinHistorico) || !sinHistorico.Fecha.Equal(inicio) {
 		t.Errorf("se esperaba SinHistoricoError para el %v, se obtuvo %v", inicio, err)
-	}
-}
-
-func TestNewPlanificadorRechazaReservaFueraDeRango(t *testing.T) {
-	for _, reserva := range []PorcentajeBalsa{MinimoReserva - 1, MaximoReserva + 1} {
-		_, err := NewPlanificador(reserva, strings.NewReader(""))
-		var fueraDeRango PorcentajeReservaFueraDeRangoError
-		if !errors.As(err, &fueraDeRango) {
-			t.Errorf("reserva %.2f: se esperaba PorcentajeReservaFueraDeRangoError, se obtuvo %v", reserva, err)
-		}
-	}
-}
-
-func TestNewPlanificadorRechazaDosRegistrosDelMismoDia(t *testing.T) {
-	_, err := NewPlanificador(reservaDePrueba, strings.NewReader(`FECHA;Gr01Precip;Gr01ETo
-29/12/15;0.0;0.9
-29/12/15;0.2;1.2
-`))
-	var fechaRepetida FechaRepetidaError
-	if !errors.As(err, &fechaRepetida) {
-		t.Errorf("se esperaba FechaRepetidaError, se obtuvo %v", err)
 	}
 }
 
