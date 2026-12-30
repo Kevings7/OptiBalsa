@@ -8,27 +8,32 @@ Todo lo he probado con Go 1.26.11 y hyperfine 1.20.0, ejecutando el mismo test.
 
 ### Criterios
 
-Para la biblioteca se tendrá en cuenta: 
-
-Lo que tarda la media de `go test -count=1`, medida con [hyperfine](https://github.com/sharkdp/hyperfine) (`--warmup 3 --runs 30`). `make test` lanza `go test ./...`; al medir añado `-count=1` para que Go no reutilice el resultado guardado de la ejecución anterior y vuelva a ejecutar el test en cada medida. 
-
-Si las medias ± σ de dos opciones se solapan, es un empate y cualquiera de las dos vale.
+1. **Autovalidable (la S de FIRST):** cuando un test falla, se ve de manera sencilla qué ha fallado.
+2. **Tiempo de ejecución** como desempate. 
 
 ### Opciones
 
-- Ninguna biblioteca (solo `testing`) Go 1.26.11 https://pkg.go.dev/testing
-- testify v1.12.1 https://github.com/stretchr/testify
-- shoenig/test v1.13.2 https://github.com/shoenig/test 
+- Ninguna biblioteca, solo [testing](https://pkg.go.dev/testing)
+- [testify](https://github.com/stretchr/testify) v1.12.1
+- [shoenig/test](https://github.com/shoenig/test) v1.13.2
 
 ### Pruebas
 
-![Tiempos biblioteca de aserciones](img/aserciones.png)
+Para comparar las opciones uso un test de ejemplo. Comprueba que el plan de riego a 14 días nunca gasta más de la reserva.
 
-Sin biblioteca tarda 145,8 ms ± 2,6 ms, shoenig/test 156,0 ms ± 3,1 ms y testify 249,5 ms ± 4,0 ms. Sin biblioteca no se solapa con ninguna.  
+He hecho fallar el mismo test con cada opción, cambiando un día del plan:
+
+![Fallo del mismo test con cada opción](img/aserciones_s.png)
+
+Con un ejemplo del proyecto actual, `testing` muestra los dos planes enteros y hay que comparar los 14 días a mano. testify y shoenig/test marcan el día que cambia.
+
+![Tiempos de las bibliotecas de aserciones](img/aserciones.png)
+
+shoenig/test tarda 156,0 ms ± 3,1 ms y testify 249,5 ms ± 4,0 ms.
 
 ### Decisión
 
-No uso ninguna biblioteca de aserciones, sin biblioteca es más rápido. 
+Uso shoenig/test ya que cumple el primer criterio y muestra un mejor tiempo de ejecución. 
 
 ## Framework de test
 
