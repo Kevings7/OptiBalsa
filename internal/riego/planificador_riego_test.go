@@ -79,13 +79,14 @@ func TestPlanificarSinHistoricoDelPeriodoDevuelveElDiaQueFalta(t *testing.T) {
 	}
 }
 
-func TestPlanificarTrasUnaTormentaNoRiegaHastaQueSeGastaElAguaDeLluvia(t *testing.T) {
-	diaSiguienteALaTormenta := time.Date(2026, time.September, 18, 0, 0, 0, 0, time.UTC)
-	plan, err := planificadorDeBaza(t).Planificar(diaSiguienteALaTormenta)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if plan[0] != 0 || plan[DiasEntreRecargas-1] == 0 {
-		t.Errorf("se esperaba no regar el día siguiente a la tormenta y sí el último del periodo, se obtuvo %.2f", plan)
-	}
-}
+var _ = Describe("Juan planifica el día siguiente a una tormenta", func() {
+	It("no riega hasta que se gasta el agua de lluvia", func() {
+		diaSiguienteALaTormenta := time.Date(2026, time.September, 18, 0, 0, 0, 0, time.UTC)
+
+		plan, err := planificadorDeBaza(GinkgoTB()).Planificar(diaSiguienteALaTormenta)
+
+		test.NoError(GinkgoT(), err)
+		test.Eq(GinkgoT(), 0, plan[0])
+		test.Positive(GinkgoT(), plan[DiasEntreRecargas-1])
+	})
+})
