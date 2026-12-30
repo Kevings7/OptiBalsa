@@ -39,31 +39,34 @@ Uso shoenig/test ya que cumple el primer criterio y muestra un mejor tiempo de e
 
 ### Criterios
 
-Los mismos que en las aserciones, para elegir, lo que tarda `go test -count=1`.
+1. **Autovalidable (la S de FIRST):** cuando un test falla, se ve de manera sencilla qué ha fallado.
+2. **Estilo:** al leer el test se ve qué espera Juan, como en la HU.
+3. **Tiempo de ejecución**: Usado como posible desempate. 
 
 ### Opciones
 
-- testing Go 1.26.11 https://pkg.go.dev/testing
-- Ginkgo v2.37.0 https://github.com/onsi/ginkgo
-- GoConvey v1.8.1 https://github.com/smartystreets/goconvey
-- goblin sin versión publicada (commit `0a4f594`, octubre de 2021) https://github.com/franela/goblin
-- gocheck sin versión publicada (commit `10cb982`, noviembre de 2020) https://github.com/go-check/check
-- testcase v0.195.2 https://github.com/adamluzsi/testcase
-- Suite de testify v1.12.1 https://github.com/stretchr/testify
-- gosuite sin versión publicada (commit `d5a3671`, octubre de 2016) https://github.com/pavlo/gosuite
-- biff v1.3.0 https://github.com/fulldump/biff
-- Testo v1.9.0 https://github.com/ozontech/testo
-- godog v0.16.0 https://github.com/cucumber/godog
+- [testing](https://pkg.go.dev/testing), de Go 1.26.11
+- [Ginkgo](https://github.com/onsi/ginkgo) v2.41.1
+- [GoConvey](https://github.com/smartystreets/goconvey) v1.8.1
+- [goblin](https://github.com/franela/goblin), sin versión publicada (commit `0a4f594`)
 
 ### Pruebas
 
+He escrito con cada opción un test que comprueba que Juan no riega el día siguiente a una tormenta, usando shoenig/test, y lo he hecho fallar:
+
+![Fallo del mismo test con cada framework](img/framework_s.png)
+
+`testing` y Ginkgo dicen qué comportamiento ha fallado. GoConvey solo muestra la línea, y goblin marca como correcta la comprobación que falla.
+
+Con `testing` cada test es una función. Ginkgo describe primero la situación, "Juan planifica tras una tormenta", y después lo que se espera, "no riega el primer día".
+
 ![Tiempos de los frameworks de test](img/framework.png)
 
-`testing` tarda 147,1 ms ± 3,2 ms, goblin 153,6 ms ± 2,7 ms y biff 154,9 ms ± 4,7 ms. Los demás tardan más de 160 ms. `testing` (de 143,9 a 150,3 ms) no se solapa con goblin (de 150,9 a 156,3 ms), pero sí con biff (de 150,2 a 159,6 ms), así que `testing` y biff empatan.
+`testing` tarda 147,1 ms ± 3,2 ms, goblin 153,6 ms ± 2,7 ms, GoConvey 163,8 ms ± 2,6 ms y Ginkgo 377,8 ms ± 8,2 ms.
 
 ### Decisión
 
-Con el empate, cualquiera de los dos vale. Uso `testing`.
+Gingko muestra un mejor entendimiento del código, cumpliendo los dos primeros criterios. Por ende, es elegido. 
 
 ## Ejecutor de tests
 
