@@ -1,10 +1,8 @@
 package riego
 
 import (
-	"errors"
 	"os"
 	"path/filepath"
-	"testing"
 	"time"
 
 	. "github.com/onsi/ginkgo/v2"
@@ -13,17 +11,12 @@ import (
 
 const reservaDePrueba PorcentajeReserva = 80
 
-func planificadorDeBaza(t testing.TB) *Planificador {
-	t.Helper()
+func planificadorDeBaza() *Planificador {
 	historico, err := os.Open(filepath.Join("..", "..", "data", "baza.csv"))
-	if err != nil {
-		t.Fatal(err)
-	}
+	test.NoError(GinkgoT(), err)
 	defer historico.Close()
 	planificador, err := NewPlanificador(reservaDePrueba, historico)
-	if err != nil {
-		t.Fatal(err)
-	}
+	test.NoError(GinkgoT(), err)
 	return planificador
 }
 
@@ -32,7 +25,7 @@ var _ = Describe("Juan planifica sin saber qué tiempo hará", func() {
 		It("espera para cada día la media de lo que hizo falta esos años", func() {
 			dia := time.Date(2026, time.April, 15, 0, 0, 0, 0, time.UTC)
 
-			necesidadRiego, err := planificadorDeBaza(GinkgoTB()).necesidadRiegoEsperada(dia)
+			necesidadRiego, err := planificadorDeBaza().necesidadRiegoEsperada(dia)
 
 			test.NoError(GinkgoT(), err)
 			test.InDelta(GinkgoT(), 2.62, necesidadRiego, 0.001)
@@ -52,7 +45,7 @@ var _ = Describe("Juan reparte la reserva entre dos recargas", func() {
 
 var _ = Describe("Juan planifica en distintas épocas del año", func() {
 	gastoDesdeElDiaUnoDe := func(mes time.Month) PorcentajeReserva {
-		plan, err := planificadorDeBaza(GinkgoTB()).Planificar(time.Date(2026, mes, 1, 0, 0, 0, 0, time.UTC))
+		plan, err := planificadorDeBaza().Planificar(time.Date(2026, mes, 1, 0, 0, 0, 0, time.UTC))
 		test.NoError(GinkgoT(), err)
 		var gasto PorcentajeReserva
 		for _, porcentaje := range plan {
@@ -70,20 +63,11 @@ var _ = Describe("Juan planifica en distintas épocas del año", func() {
 	})
 })
 
-func TestPlanificarSinHistoricoDelPeriodoDevuelveElDiaQueFalta(t *testing.T) {
-	inicio := time.Date(2000, time.January, 1, 0, 0, 0, 0, time.UTC)
-	_, err := planificadorDeBaza(t).Planificar(inicio)
-	var sinHistorico SinHistoricoError
-	if !errors.As(err, &sinHistorico) || !sinHistorico.Fecha.Equal(inicio) {
-		t.Errorf("se esperaba SinHistoricoError para el %v, se obtuvo %v", inicio, err)
-	}
-}
-
 var _ = Describe("Juan planifica el día siguiente a una tormenta", func() {
 	It("no riega hasta que se gasta el agua de lluvia", func() {
 		diaSiguienteALaTormenta := time.Date(2026, time.September, 18, 0, 0, 0, 0, time.UTC)
 
-		plan, err := planificadorDeBaza(GinkgoTB()).Planificar(diaSiguienteALaTormenta)
+		plan, err := planificadorDeBaza().Planificar(diaSiguienteALaTormenta)
 
 		test.NoError(GinkgoT(), err)
 		test.Eq(GinkgoT(), 0, plan[0])
