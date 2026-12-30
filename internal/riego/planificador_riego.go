@@ -58,7 +58,7 @@ func NewPlanificador(reserva PorcentajeReserva, historico io.Reader) (*Planifica
 	return planificador, nil
 }
 
-func (p *Planificador) Planificar(inicio time.Time) (Plan, error) {
+func (p *Planificador) Planificar(inicio time.Time) (Plan, error) { 
 	necesidadesRiego, err := p.necesidadesRiegoDelPeriodo(soloDia(inicio))
 	if err != nil {
 		return Plan{}, err
