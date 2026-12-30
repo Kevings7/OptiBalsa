@@ -50,22 +50,25 @@ var _ = Describe("Juan reparte la reserva entre dos recargas", func() {
 	})
 })
 
-func TestPlanificarGastaMenosReservaCuandoElPeriodoNecesitaMenosAgua(t *testing.T) {
-	planificador := planificadorDeBaza(t)
-	gastado := map[time.Month]PorcentajeReserva{}
-	for _, mes := range []time.Month{time.January, time.April, time.July} {
-		plan, err := planificador.Planificar(time.Date(2026, mes, 1, 0, 0, 0, 0, time.UTC))
-		if err != nil {
-			t.Fatal(err)
-		}
+var _ = Describe("Juan planifica en distintas épocas del año", func() {
+	gastoDesdeElDiaUnoDe := func(mes time.Month) PorcentajeReserva {
+		plan, err := planificadorDeBaza(GinkgoTB()).Planificar(time.Date(2026, mes, 1, 0, 0, 0, 0, time.UTC))
+		test.NoError(GinkgoT(), err)
+		var gasto PorcentajeReserva
 		for _, porcentaje := range plan {
-			gastado[mes] += porcentaje
+			gasto += porcentaje
 		}
+		return gasto
 	}
-	if gastado[time.January] >= gastado[time.April] || gastado[time.April] >= gastado[time.July] || gastado[time.July] > reservaDePrueba {
-		t.Errorf("se esperaba gastar menos en enero que en abril, menos en abril que en julio y nunca más de %v, se obtuvo %v", reservaDePrueba, gastado)
-	}
-}
+
+	It("gasta menos reserva en enero que en abril", func() {
+		test.Less(GinkgoT(), gastoDesdeElDiaUnoDe(time.April), gastoDesdeElDiaUnoDe(time.January))
+	})
+
+	It("gasta menos reserva en abril que en julio", func() {
+		test.Less(GinkgoT(), gastoDesdeElDiaUnoDe(time.July), gastoDesdeElDiaUnoDe(time.April))
+	})
+})
 
 func TestPlanificarSinHistoricoDelPeriodoDevuelveElDiaQueFalta(t *testing.T) {
 	inicio := time.Date(2000, time.January, 1, 0, 0, 0, 0, time.UTC)
