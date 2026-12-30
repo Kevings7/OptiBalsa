@@ -1,15 +1,20 @@
 package riego
 
-import "testing"
+import (
+	. "github.com/onsi/ginkgo/v2"
+	"github.com/shoenig/test"
+)
 
-func TestNecesidadRiegoEsLaEToMenosLaPrecipitacionSinSerNegativa(t *testing.T) {
-	casos := map[string][3]Milimetros{
-		"día con algo de lluvia":     {2, 6, 4},
-		"día con más lluvia que ETo": {10, 6, 0},
-	}
-	for descripcion, c := range casos {
-		if necesidadRiego := NewRegistroClimatico(c[0], c[1]).NecesidadRiego(); necesidadRiego != c[2] {
-			t.Errorf("%s: se esperaba %.2f, se obtuvo %.2f", descripcion, c[2], necesidadRiego)
-		}
-	}
-}
+var _ = Describe("Juan quiere saber cuánta agua necesita un día", func() {
+	When("la lluvia no cubre toda la ETo", func() {
+		It("necesita la parte que falta", func() {
+			test.Eq(GinkgoT(), 4, NewRegistroClimatico(2, 6).NecesidadRiego())
+		})
+	})
+
+	When("llueve más que la ETo", func() {
+		It("no necesita riego", func() {
+			test.Eq(GinkgoT(), 0, NewRegistroClimatico(10, 6).NecesidadRiego())
+		})
+	})
+})
