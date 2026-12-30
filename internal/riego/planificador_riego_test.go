@@ -40,12 +40,15 @@ var _ = Describe("Juan planifica sin saber qué tiempo hará", func() {
 	})
 })
 
-func TestRepartirNuncaGastaMasDeLaReserva(t *testing.T) {
-	esperado := Plan{60, 10, 10}
-	if plan := repartir(NecesidadesRiego{30, 5, 5}, 20, reservaDePrueba); plan != esperado {
-		t.Errorf("se esperaba %v, se obtuvo %v", esperado, plan)
-	}
-}
+var _ = Describe("Juan reparte la reserva entre dos recargas", func() {
+	When("el periodo necesita más agua que ninguno del histórico", func() {
+		It("gasta la reserva sin pasarse y da más al día que más necesita", func() {
+			plan := repartir(NecesidadesRiego{30, 5, 5}, 20, reservaDePrueba)
+
+			test.Eq(GinkgoT(), Plan{60, 10, 10}, plan)
+		})
+	})
+})
 
 func TestPlanificarGastaMenosReservaCuandoElPeriodoNecesitaMenosAgua(t *testing.T) {
 	planificador := planificadorDeBaza(t)
