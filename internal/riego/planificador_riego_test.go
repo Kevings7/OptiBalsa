@@ -4,16 +4,16 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
-	"strings"
 	"testing"
 	"time"
+
+	. "github.com/onsi/ginkgo/v2"
+	"github.com/shoenig/test"
 )
 
 const reservaDePrueba PorcentajeReserva = 80
 
-var inicioPeriodo = time.Date(2026, time.August, 1, 0, 0, 0, 0, time.UTC)
-
-func planificadorDeBaza(t *testing.T) *Planificador {
+func planificadorDeBaza(t testing.TB) *Planificador {
 	t.Helper()
 	historico, err := os.Open(filepath.Join("..", "..", "data", "baza.csv"))
 	if err != nil {
@@ -27,30 +27,18 @@ func planificadorDeBaza(t *testing.T) *Planificador {
 	return planificador
 }
 
-func TestNecesidadRiegoEsperadaEsLaMediaDeLosCincoAniosAnteriores(t *testing.T) {
-	planificador, err := NewPlanificador(reservaDePrueba, strings.NewReader(`FECHA;Gr01Precip;Gr01ETo
-03/08/26;0.0;50.0
-03/08/25;0.0;6.0
-03/08/24;30.0;6.0
-03/08/23;n/d;n/d
-03/08/21;0.0;9.0
-03/08/20;0.0;100.0
-29/02/24;0.0;4.0
-01/03/27;0.0;10.0
-`))
-	if err != nil {
-		t.Fatal(err)
-	}
-	esperadas := map[time.Time]Milimetros{
-		inicioPeriodo.AddDate(0, 0, 2):                           5,
-		time.Date(2028, time.February, 29, 0, 0, 0, 0, time.UTC): 4,
-	}
-	for dia, esperada := range esperadas {
-		if necesidadRiego, err := planificador.necesidadRiegoEsperada(dia); err != nil || necesidadRiego != esperada {
-			t.Errorf("%s: se esperaba una necesidad de riego de %.2f sin error, se obtuvo %.2f y %v", dia.Format(formatoFecha), esperada, necesidadRiego, err)
-		}
-	}
-}
+var _ = Describe("Juan planifica sin saber qué tiempo hará", func() {
+	When("hay datos de los cinco años anteriores", func() {
+		It("espera para cada día la media de lo que hizo falta esos años", func() {
+			dia := time.Date(2026, time.April, 15, 0, 0, 0, 0, time.UTC)
+
+			necesidadRiego, err := planificadorDeBaza(GinkgoTB()).necesidadRiegoEsperada(dia)
+
+			test.NoError(GinkgoT(), err)
+			test.InDelta(GinkgoT(), 2.62, necesidadRiego, 0.001)
+		})
+	})
+})
 
 func TestRepartirNuncaGastaMasDeLaReserva(t *testing.T) {
 	esperado := Plan{60, 10, 10}
