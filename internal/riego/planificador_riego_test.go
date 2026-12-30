@@ -31,6 +31,16 @@ var _ = Describe("Juan planifica sin saber qué tiempo hará", func() {
 			test.InDelta(GinkgoT(), 2.62, necesidadRiego, 0.001)
 		})
 	})
+
+	When("no hay datos de ninguno de los cinco años anteriores", func() {
+		It("avisa del día que falta en lugar de dar un plan", func() {
+			inicio := time.Date(2000, time.January, 1, 0, 0, 0, 0, time.UTC)
+
+			_, err := planificadorDeBaza().Planificar(inicio)
+
+			test.ErrorIs(GinkgoT(), err, SinHistoricoError{Fecha: inicio})
+		})
+	})
 })
 
 var _ = Describe("Juan reparte la reserva entre dos recargas", func() {
