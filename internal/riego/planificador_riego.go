@@ -31,14 +31,6 @@ func (e PorcentajeReservaFueraDeRangoError) Error() string {
 	return fmt.Sprintf("porcentaje de reserva %v fuera de rango (%v-%v%%)", e.Porcentaje, MinimoReserva, MaximoReserva)
 }
 
-type FechaRepetidaError struct {
-	Fecha time.Time
-}
-
-func (e FechaRepetidaError) Error() string {
-	return fmt.Sprintf("ya existe un registro climático para el %s", e.Fecha.Format(formatoFecha))
-}
-
 type SinHistoricoError struct {
 	Fecha time.Time
 }
@@ -64,14 +56,6 @@ func NewPlanificador(reserva PorcentajeReserva, historico io.Reader) (*Planifica
 		return nil, err
 	}
 	return planificador, nil
-}
-
-func (p *Planificador) registrar(fecha time.Time, registro RegistroClimatico) error {
-	if _, existe := p.historico[fecha]; existe {
-		return FechaRepetidaError{Fecha: fecha}
-	}
-	p.historico[fecha] = registro
-	return nil
 }
 
 func (p *Planificador) Planificar(inicio time.Time) (Plan, error) {

@@ -37,9 +37,7 @@ func (p *Planificador) cargarHistorico(historico io.Reader) error {
 		if err != nil {
 			return err
 		}
-		if err := p.registrar(fecha, registro); err != nil {
-			return err
-		}
+		p.historico[fecha] = registro
 	}
 }
 
