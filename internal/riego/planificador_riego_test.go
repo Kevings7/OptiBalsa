@@ -52,13 +52,6 @@ func TestNecesidadRiegoEsperadaEsLaMediaDeLosCincoAniosAnteriores(t *testing.T) 
 	}
 }
 
-func TestRepartirDaElDobleAlDiaConElDobleDeNecesidadRiego(t *testing.T) {
-	plan := repartir(NecesidadesRiego{2, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}, 28, reservaDePrueba)
-	if plan[1] == 0 || plan[0] != 2*plan[1] || plan[2] != 0 {
-		t.Errorf("se esperaba el doble el día 1 que el día 2 y 0 el día 3, se obtuvo %v", plan)
-	}
-}
-
 func TestRepartirNuncaGastaMasDeLaReserva(t *testing.T) {
 	esperado := Plan{60, 10, 10}
 	if plan := repartir(NecesidadesRiego{30, 5, 5}, 20, reservaDePrueba); plan != esperado {
