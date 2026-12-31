@@ -66,7 +66,7 @@ Con `testing` cada test es una función. Ginkgo describe primero la situación, 
 
 ### Decisión
 
-Gingko muestra un mejor entendimiento del código, cumpliendo los dos primeros criterios. Por ende, es elegido. 
+`testing` y Ginkgo cumplen el primer criterio, pero solo Ginkgo separa la situación de lo que espera Juan, como en la HU. Por eso elijo Ginkgo, aunque sea más lento.
 
 ## Ejecutor de tests
 
