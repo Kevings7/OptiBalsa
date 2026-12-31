@@ -2,31 +2,136 @@ package riego
 
 import (
 	"fmt"
+	"io"
 	"time"
 )
 
-const DiasEntreRecargas = 14
+const (
+	DiasEntreRecargas = 14
+	AniosHistorico    = 5
+	formatoFecha      = "02/01/2006"
+)
 
-type ErrorPorcentajeReserva struct {
-	Porcentaje float64
+type PorcentajeReserva float64
+
+const (
+	MinimoReserva PorcentajeReserva = 0
+	MaximoReserva PorcentajeReserva = 100
+)
+
+type Plan [DiasEntreRecargas]PorcentajeReserva
+
+type NecesidadesRiego [DiasEntreRecargas]Milimetros
+
+type PorcentajeReservaFueraDeRangoError struct {
+	Porcentaje PorcentajeReserva
 }
 
-func (e ErrorPorcentajeReserva) Error() string {
-	return fmt.Sprintf("el porcentaje actual de la reserva (%.2f) debe estar entre 0 y 100", e.Porcentaje)
+func (e PorcentajeReservaFueraDeRangoError) Error() string {
+	return fmt.Sprintf("porcentaje de reserva %v fuera de rango (%v-%v%%)", e.Porcentaje, MinimoReserva, MaximoReserva)
 }
 
-type ErrorPorcentajeRiego struct {
-	Porcentaje float64
+type SinHistoricoError struct {
+	Fecha time.Time
 }
 
-func (e ErrorPorcentajeRiego) Error() string {
-	return fmt.Sprintf("el porcentaje de uso asignado (%.2f) debe estar entre 0 y 100", e.Porcentaje)
+func (e SinHistoricoError) Error() string {
+	return fmt.Sprintf("no hay registros de los últimos %d años para el %s", AniosHistorico, e.Fecha.Format(formatoFecha))
 }
 
-type PorcentajeRiego float64
+type Planificador struct {
+	reserva   PorcentajeReserva
+	historico map[time.Time]RegistroClimatico
+}
 
-type PlanificadorRiego struct {
-	porcentajeReserva float64
-	historicoClima    map[time.Time]RegistroClimatico
-	planDistribucion  [DiasEntreRecargas]PorcentajeRiego
+func NewPlanificador(porcentaje PorcentajeReserva, historico io.Reader) (*Planificador, error) {
+	if porcentaje < MinimoReserva || porcentaje > MaximoReserva {
+		return nil, PorcentajeReservaFueraDeRangoError{Porcentaje: porcentaje}
+	}
+	planificador := &Planificador{
+		reserva:   porcentaje,
+		historico: make(map[time.Time]RegistroClimatico),
+	}
+	if err := planificador.cargarHistorico(historico); err != nil {
+		return nil, err
+	}
+	return planificador, nil
+}
+
+func (p *Planificador) Planificar(recarga time.Time) (Plan, error) {
+	necesidadesRiego, err := p.necesidadesRiegoDelPeriodo(soloDia(recarga))
+	if err != nil {
+		return Plan{}, err
+	}
+	return repartir(necesidadesRiego, p.mayorNecesidadDeUnPeriodo(), p.reserva), nil
+}
+
+func (p *Planificador) lluviaSobrante(inicio time.Time) Milimetros {
+	var sobrante Milimetros
+	for atras := DiasEntreRecargas; atras >= 1; atras-- {
+		registro := p.historico[inicio.AddDate(0, 0, -atras)]
+		sobrante = max(sobrante+registro.precipitacion-registro.eto, MinimoMilimetros)
+	}
+	return sobrante
+}
+
+func (p *Planificador) necesidadesRiegoDelPeriodo(inicio time.Time) (NecesidadesRiego, error) {
+	lluviaSobrante := p.lluviaSobrante(inicio)
+	var necesidadesRiego NecesidadesRiego
+	for i := range necesidadesRiego {
+		necesidadRiego, err := p.necesidadRiegoEsperada(inicio.AddDate(0, 0, i))
+		if err != nil {
+			return NecesidadesRiego{}, err
+		}
+		necesidadesRiego[i] = max(necesidadRiego-lluviaSobrante, MinimoMilimetros)
+		lluviaSobrante = max(lluviaSobrante-necesidadRiego, MinimoMilimetros)
+	}
+	return necesidadesRiego, nil
+}
+
+func (p *Planificador) necesidadRiegoEsperada(dia time.Time) (Milimetros, error) {
+	var suma Milimetros
+	var anios int
+	for aniosAtras := 1; aniosAtras <= AniosHistorico; aniosAtras++ {
+		anterior := dia.AddDate(-aniosAtras, 0, 0)
+		if registro, existe := p.historico[anterior]; existe && anterior.Day() == dia.Day() {
+			suma += registro.NecesidadRiego()
+			anios++
+		}
+	}
+	if anios == 0 {
+		return 0, SinHistoricoError{Fecha: dia}
+	}
+	return suma / Milimetros(anios), nil
+}
+
+func (p *Planificador) mayorNecesidadDeUnPeriodo() Milimetros {
+	var mayor Milimetros
+	for inicio := range p.historico {
+		var total Milimetros
+		for i := range DiasEntreRecargas {
+			total += p.historico[inicio.AddDate(0, 0, i)].NecesidadRiego()
+		}
+		mayor = max(mayor, total)
+	}
+	return mayor
+}
+
+func repartir(necesidadesRiego NecesidadesRiego, mayorNecesidad Milimetros, reserva PorcentajeReserva) Plan {
+	var plan Plan
+	var total Milimetros
+	for _, necesidadRiego := range necesidadesRiego {
+		total += necesidadRiego
+	}
+	if total == 0 {
+		return plan
+	}
+	for i, necesidadRiego := range necesidadesRiego {
+		plan[i] = reserva * PorcentajeReserva(necesidadRiego/max(total, mayorNecesidad))
+	}
+	return plan
+}
+
+func soloDia(fecha time.Time) time.Time {
+	return time.Date(fecha.Year(), fecha.Month(), fecha.Day(), 0, 0, 0, 0, time.UTC)
 }

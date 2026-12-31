@@ -1,29 +1,18 @@
 package riego
 
-import "fmt"
+type Milimetros float64
 
-type ErrorHumedad struct {
-	Humedad float64
+const MinimoMilimetros Milimetros = 0
+
+type RegistroClimatico struct {
+	precipitacion Milimetros
+	eto           Milimetros
 }
 
-func (e ErrorHumedad) Error() string {
-	return fmt.Sprintf("la humedad relativa (%.2f) debe estar entre 0 y 100", e.Humedad)
+func NewRegistroClimatico(precipitacion, eto Milimetros) RegistroClimatico {
+	return RegistroClimatico{precipitacion: precipitacion, eto: eto}
 }
 
-type ErrorValorClimatico struct {
-	Variable string
-	Valor    float64
-}
-
-func (e ErrorValorClimatico) Error() string {
-	return fmt.Sprintf("la variable %s no puede ser negativa (valor aportado: %.2f)", e.Variable, e.Valor)
-}
-
-type RegistroClimatico  struct {
-	temperatura   float64
-	humedad       float64
-	viento        float64
-	radiacion     float64
-	precipitacion float64
-	eto           float64
+func (r RegistroClimatico) NecesidadRiego() Milimetros {
+	return max(r.eto-r.precipitacion, MinimoMilimetros)
 }
