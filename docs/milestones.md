@@ -15,12 +15,12 @@ Se implementa el reparto de la reserva de la balsa entre los 14 días que hay en
 
 Será viable si pasan los tests que comprueban que:
 
-- No se pueden crear registros climáticos con valores imposibles ni un planificador con una reserva fuera de 0–100.
+- No se admite una reserva fuera de 0–100 %.
 - La necesidad de agua de un día es su ETo menos su precipitación, y nunca es negativa.
-- El histórico no admite dos registros para el mismo día.
-- La necesidad esperada de cada día es la media de los últimos 5 años, y la falta de histórico de un día produce un error.
-- La suma del plan nunca supera la reserva, un día con más necesidad recibe más porcentaje y un día sin necesidad recibe 0 %.
-- Ningún día recibe más del 50 % de la reserva.
+- La necesidad esperada de cada día es la media de los 5 años anteriores, y si no hay datos se avisa del día que falta.
+- El plan nunca gasta más de la reserva y da más a los días que más necesitan.
+- Se gasta menos reserva en los periodos que necesitan menos agua.
+- Tras una tormenta no se riega hasta que se gasta el agua de lluvia.
 
 ## Milestone 2: Replanificación y diferenciación entre fincas
 
