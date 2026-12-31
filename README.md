@@ -85,7 +85,7 @@ Se han añadido las primeras Historias de Usuario al proyecto junto a los primer
 Para la modelización se usará una metodología DDD, por su abordamiento del dominio del problema. Para ello se pueden consultar la información de expertos de cara al desarrollo en [información relativa](#datos-y-conocimiento-del-dominio). 
 
 
-# Automatización
+# Instalación y tests
 
 Las operaciones habituales del proyecto se ejecutan mediante GNU Make.
 
