@@ -72,7 +72,7 @@ Gingko muestra un mejor entendimiento del código, cumpliendo los dos primeros c
 
 ### Opciones
 
-He buscado en Awesome Go las órdenes que lanzan tests: ginkgo y GoConvey en la sección de testing, y richgo y gotestdox en Go Tools. Todas usan go test por debajo y solo cambian cómo se muestran los resultados, así que no son una alternativa a go test.
+He buscado en Awesome Go las órdenes que lanzan tests, al lanzar todas go test por debajo no tiene sentido incluirlas. 
 
  Por ende, nos quedamos con: 
 
