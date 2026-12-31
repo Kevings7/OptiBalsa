@@ -44,12 +44,12 @@ type Planificador struct {
 	historico map[time.Time]RegistroClimatico
 }
 
-func NewPlanificador(reserva PorcentajeReserva, historico io.Reader) (*Planificador, error) {
-	if reserva < MinimoReserva || reserva > MaximoReserva {
-		return nil, PorcentajeReservaFueraDeRangoError{Porcentaje: reserva}
+func NewPlanificador(porcentaje PorcentajeReserva, historico io.Reader) (*Planificador, error) {
+	if porcentaje < MinimoReserva || porcentaje > MaximoReserva {
+		return nil, PorcentajeReservaFueraDeRangoError{Porcentaje: porcentaje}
 	}
 	planificador := &Planificador{
-		reserva:   reserva,
+		reserva:   porcentaje,
 		historico: make(map[time.Time]RegistroClimatico),
 	}
 	if err := planificador.cargarHistorico(historico); err != nil {
@@ -58,8 +58,8 @@ func NewPlanificador(reserva PorcentajeReserva, historico io.Reader) (*Planifica
 	return planificador, nil
 }
 
-func (p *Planificador) Planificar(inicio time.Time) (Plan, error) {
-	necesidadesRiego, err := p.necesidadesRiegoDelPeriodo(soloDia(inicio))
+func (p *Planificador) Planificar(recarga time.Time) (Plan, error) {
+	necesidadesRiego, err := p.necesidadesRiegoDelPeriodo(soloDia(recarga))
 	if err != nil {
 		return Plan{}, err
 	}
@@ -92,8 +92,8 @@ func (p *Planificador) necesidadesRiegoDelPeriodo(inicio time.Time) (Necesidades
 func (p *Planificador) necesidadRiegoEsperada(dia time.Time) (Milimetros, error) {
 	var suma Milimetros
 	var anios int
-	for atras := 1; atras <= AniosHistorico; atras++ {
-		anterior := dia.AddDate(-atras, 0, 0)
+	for aniosAtras := 1; aniosAtras <= AniosHistorico; aniosAtras++ {
+		anterior := dia.AddDate(-aniosAtras, 0, 0)
 		if registro, existe := p.historico[anterior]; existe && anterior.Day() == dia.Day() {
 			suma += registro.NecesidadRiego()
 			anios++
