@@ -3,6 +3,7 @@ package riego
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	. "github.com/onsi/ginkgo/v2"
@@ -40,6 +41,20 @@ var _ = Describe("Juan planifica sin saber qué tiempo hará", func() {
 
 			test.ErrorIs(GinkgoT(), err, SinHistoricoError{Fecha: inicio})
 		})
+	})
+})
+
+var _ = Describe("Juan indica qué porcentaje de la reserva puede usar", func() {
+	It("no admite menos del 0 %", func() {
+		_, err := NewPlanificador(-1, strings.NewReader(""))
+
+		test.ErrorIs(GinkgoT(), err, PorcentajeReservaFueraDeRangoError{Porcentaje: -1})
+	})
+
+	It("no admite más del 100 %", func() {
+		_, err := NewPlanificador(101, strings.NewReader(""))
+
+		test.ErrorIs(GinkgoT(), err, PorcentajeReservaFueraDeRangoError{Porcentaje: 101})
 	})
 })
 
