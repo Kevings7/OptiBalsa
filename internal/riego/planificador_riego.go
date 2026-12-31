@@ -45,7 +45,7 @@ type Planificador struct {
 }
 
 func NewPlanificador(reserva PorcentajeReserva, historico io.Reader) (*Planificador, error) { 
-	if reserva < MinimoReserva || reserva > MaximoReserva {
+	if reserva < MinimoReserva || reserva > MaximoReserva { 
 		return nil, PorcentajeReservaFueraDeRangoError{Porcentaje: reserva}
 	}
 	planificador := &Planificador{
