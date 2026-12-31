@@ -44,8 +44,8 @@ type Planificador struct {
 	historico map[time.Time]RegistroClimatico
 }
 
-func NewPlanificador(reserva PorcentajeReserva, historico io.Reader) (*Planificador, error) { 
-	if reserva < MinimoReserva || reserva > MaximoReserva { 
+func NewPlanificador(reserva PorcentajeReserva, historico io.Reader) (*Planificador, error) {
+	if reserva < MinimoReserva || reserva > MaximoReserva {
 		return nil, PorcentajeReservaFueraDeRangoError{Porcentaje: reserva}
 	}
 	planificador := &Planificador{
@@ -58,7 +58,7 @@ func NewPlanificador(reserva PorcentajeReserva, historico io.Reader) (*Planifica
 	return planificador, nil
 }
 
-func (p *Planificador) Planificar(inicio time.Time) (Plan, error) { 
+func (p *Planificador) Planificar(inicio time.Time) (Plan, error) {
 	necesidadesRiego, err := p.necesidadesRiegoDelPeriodo(soloDia(inicio))
 	if err != nil {
 		return Plan{}, err
